@@ -4,6 +4,7 @@ pub mod claude;
 pub mod cline;
 pub mod cursor;
 pub mod generic;
+pub mod opencode;
 
 use crate::models::*;
 use anyhow::Result;

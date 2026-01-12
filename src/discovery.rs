@@ -33,6 +33,11 @@ impl LogDiscovery {
 
         // Known AI tool directories
         let search_patterns = vec![
+            // OpenCode (XDG-compliant paths)
+            ".local/share/opencode",      // Data: storage/, log/, snapshot/, tool-output/
+            ".config/opencode",           // Config: opencode.json
+            ".local/state/opencode",      // State: prompt-history.jsonl, kv.json
+            ".cache/opencode",            // Cache
             // Claude Code
             ".claude",
             "Library/Application Support/Claude",
@@ -224,6 +229,16 @@ impl LogDiscovery {
             ("commandEmbeddings.json", LogType::Cache), // Copilot embeddings
             ("settingEmbeddings.json", LogType::Cache), // Copilot embeddings
             ("toolEmbeddingsCache.bin", LogType::Cache), // Copilot embeddings
+            // OpenCode-specific directories (XDG data dir: ~/.local/share/opencode/)
+            ("storage", LogType::Session), // Session/message/part JSON files
+            ("log", LogType::Debug),       // Application logs
+            ("snapshot", LogType::FileHistory), // Snapshots
+            ("tool-output", LogType::Debug), // Tool outputs
+            // OpenCode state files (XDG state dir: ~/.local/state/opencode/)
+            ("prompt-history.jsonl", LogType::History), // Prompt history
+            ("kv.json", LogType::Cache),                // Key-value store
+            ("model.json", LogType::Cache),             // Model preferences
+            ("frecency.jsonl", LogType::Cache),         // Frecency data
         ];
 
         for (subdir_name, log_type) in subdirs {
