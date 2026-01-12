@@ -27,6 +27,7 @@ mod viral_insights;
 mod work_hours_analyzer;
 mod workflow_correlation;
 // mod infographics;  // Temporarily disabled due to compilation errors
+mod ascii_charts;
 mod cache;
 mod claude_config;
 mod daemon;
@@ -38,16 +39,15 @@ mod extractors;
 mod git_infographics;
 mod html_report;
 mod llm_chat;
+mod proxy;
 mod report_analyzer;
+mod search;
 mod timeline;
 mod timeline_png;
-mod tui;
-mod ultra_deep;
-mod ascii_charts;
-mod search;
 mod traffic;
-mod proxy;
+mod tui;
 mod tui_traffic;
+mod ultra_deep;
 
 use analysis::Analyzer;
 use backup::BackupManager;
@@ -2320,12 +2320,28 @@ async fn main() -> Result<()> {
             use chrono::Utc;
             use colored::Colorize;
 
-            println!("\n{}", "═══════════════════════════════════════════════════════════════".cyan());
-            println!("{}", "  🎨 vibedev ASCII Charts Demo - Beautiful Terminal Visualizations".cyan().bold());
-            println!("{}", "═══════════════════════════════════════════════════════════════".cyan());
+            println!(
+                "\n{}",
+                "═══════════════════════════════════════════════════════════════".cyan()
+            );
+            println!(
+                "{}",
+                "  🎨 vibedev ASCII Charts Demo - Beautiful Terminal Visualizations"
+                    .cyan()
+                    .bold()
+            );
+            println!(
+                "{}",
+                "═══════════════════════════════════════════════════════════════".cyan()
+            );
 
             // 1. Activity Heatmap (GitHub-style)
-            println!("\n{}", "━━━ Activity Heatmap (GitHub-style Contribution Graph) ━━━".yellow().bold());
+            println!(
+                "\n{}",
+                "━━━ Activity Heatmap (GitHub-style Contribution Graph) ━━━"
+                    .yellow()
+                    .bold()
+            );
             let mut heatmap = ActivityHeatmap::new().with_weeks(52);
             // Simulate activity data
             for week in 40..52 {
@@ -2357,10 +2373,7 @@ async fn main() -> Result<()> {
                 ("Current streak", "19 days"),
                 ("Longest streak", "20 days"),
             ]);
-            stats_card.add_row(vec![
-                ("Active days", "52/74"),
-                ("Peak hour", "8:00-9:00"),
-            ]);
+            stats_card.add_row(vec![("Active days", "52/74"), ("Peak hour", "8:00-9:00")]);
             print!("{}", stats_card.render());
 
             // 3. Fun Fact
@@ -2395,12 +2408,16 @@ async fn main() -> Result<()> {
             print!("{}", bar_chart.render());
 
             // 7. Histogram
-            println!("\n{}", "━━━ Histogram (Session Duration) ━━━".yellow().bold());
+            println!(
+                "\n{}",
+                "━━━ Histogram (Session Duration) ━━━".yellow().bold()
+            );
             let session_durations: Vec<f64> = vec![
-                0.5, 1.0, 1.2, 1.5, 2.0, 2.1, 2.3, 2.5, 2.8, 3.0,
-                3.2, 3.5, 4.0, 4.5, 5.0, 6.0, 7.0, 8.0, 10.0, 12.0,
+                0.5, 1.0, 1.2, 1.5, 2.0, 2.1, 2.3, 2.5, 2.8, 3.0, 3.2, 3.5, 4.0, 4.5, 5.0, 6.0,
+                7.0, 8.0, 10.0, 12.0,
             ];
-            let histogram = Histogram::from_values("Session Duration (hours)", &session_durations, 6);
+            let histogram =
+                Histogram::from_values("Session Duration (hours)", &session_durations, 6);
             print!("{}", histogram.render());
 
             // 8. Leaderboard
@@ -2415,9 +2432,18 @@ async fn main() -> Result<()> {
 
             // 9. Progress Bars
             println!("\n{}", "━━━ Progress Bars (Goals) ━━━".yellow().bold());
-            println!("{}", ProgressBar::new("Daily token goal", 45_000.0, 50_000.0).render());
-            println!("{}", ProgressBar::new("Weekly sessions", 28.0, 35.0).render());
-            println!("{}", ProgressBar::new("Monthly commits", 156.0, 100.0).render());
+            println!(
+                "{}",
+                ProgressBar::new("Daily token goal", 45_000.0, 50_000.0).render()
+            );
+            println!(
+                "{}",
+                ProgressBar::new("Weekly sessions", 28.0, 35.0).render()
+            );
+            println!(
+                "{}",
+                ProgressBar::new("Monthly commits", 156.0, 100.0).render()
+            );
 
             // 10. Calendar View
             println!("\n{}", "━━━ Calendar View ━━━".yellow().bold());
@@ -2445,8 +2471,9 @@ async fn main() -> Result<()> {
 
             // 12. Comparison Chart
             println!("\n{}", "━━━ Comparison Chart ━━━".yellow().bold());
-            let comparison = ComparisonChart::new("Input tokens", 5_800_000.0, "Output tokens", 40_300_000.0)
-                .with_unit("tokens");
+            let comparison =
+                ComparisonChart::new("Input tokens", 5_800_000.0, "Output tokens", 40_300_000.0)
+                    .with_unit("tokens");
             print!("{}", comparison.render());
 
             // 13. Sparkline
@@ -2478,9 +2505,15 @@ async fn main() -> Result<()> {
             // NEW VISUALIZATIONS - Part 2
             // ═══════════════════════════════════════════════════════════════
 
-            println!("\n{}", "═══════════════════════════════════════════════════════════════".magenta());
+            println!(
+                "\n{}",
+                "═══════════════════════════════════════════════════════════════".magenta()
+            );
             println!("{}", "  🎯 NEW VISUALIZATIONS".magenta().bold());
-            println!("{}", "═══════════════════════════════════════════════════════════════".magenta());
+            println!(
+                "{}",
+                "═══════════════════════════════════════════════════════════════".magenta()
+            );
 
             // 15. Gauge
             println!("\n{}", "━━━ Gauge ━━━".yellow().bold());
@@ -2510,10 +2543,13 @@ async fn main() -> Result<()> {
             print!("{}", funnel.render());
 
             // 19. Box Plot
-            println!("\n{}", "━━━ Box Plot (Session Duration) ━━━".yellow().bold());
+            println!(
+                "\n{}",
+                "━━━ Box Plot (Session Duration) ━━━".yellow().bold()
+            );
             let session_data: Vec<f64> = vec![
-                0.5, 1.0, 1.2, 1.5, 2.0, 2.1, 2.3, 2.5, 2.8, 3.0,
-                3.2, 3.5, 4.0, 4.5, 5.0, 6.0, 7.0, 8.0, 10.0, 12.0,
+                0.5, 1.0, 1.2, 1.5, 2.0, 2.1, 2.3, 2.5, 2.8, 3.0, 3.2, 3.5, 4.0, 4.5, 5.0, 6.0,
+                7.0, 8.0, 10.0, 12.0,
             ];
             let boxplot = BoxPlot::new("Session Duration (hrs)", &session_data);
             print!("{}", boxplot.render());
@@ -2589,9 +2625,18 @@ async fn main() -> Result<()> {
             print!("{}", card1.render());
             print!("{}", card2.render());
 
-            println!("\n{}", "═══════════════════════════════════════════════════════════════".cyan());
-            println!("{}", "  🧠 CREATIVE INSIGHT VISUALIZATIONS".magenta().bold());
-            println!("{}", "═══════════════════════════════════════════════════════════════".cyan());
+            println!(
+                "\n{}",
+                "═══════════════════════════════════════════════════════════════".cyan()
+            );
+            println!(
+                "{}",
+                "  🧠 CREATIVE INSIGHT VISUALIZATIONS".magenta().bold()
+            );
+            println!(
+                "{}",
+                "═══════════════════════════════════════════════════════════════".cyan()
+            );
 
             // 27. Mood Ring
             println!("\n{}", "━━━ Mood Ring ━━━".yellow().bold());
@@ -2603,9 +2648,8 @@ async fn main() -> Result<()> {
             println!("\n{}", "━━━ Code Pulse (ECG) ━━━".yellow().bold());
             let mut pulse = ascii_charts::CodePulse::new("Coding Activity Rhythm");
             pulse.set_data(vec![
-                0.2, 0.3, 0.8, 0.4, 0.2, 0.1, 0.3, 0.9, 0.5, 0.2,
-                0.1, 0.4, 0.7, 0.3, 0.2, 0.5, 0.95, 0.6, 0.3, 0.1,
-                0.2, 0.3, 0.6, 0.85, 0.4, 0.2, 0.1, 0.3, 0.7, 0.4,
+                0.2, 0.3, 0.8, 0.4, 0.2, 0.1, 0.3, 0.9, 0.5, 0.2, 0.1, 0.4, 0.7, 0.3, 0.2, 0.5,
+                0.95, 0.6, 0.3, 0.1, 0.2, 0.3, 0.6, 0.85, 0.4, 0.2, 0.1, 0.3, 0.7, 0.4,
             ]);
             print!("{}", pulse.render());
 
@@ -2707,13 +2751,13 @@ async fn main() -> Result<()> {
                 "Jan 02",
                 "ASCII charts added",
                 "Implemented 26 beautiful visualization types. Major feature addition!",
-                "feature"
+                "feature",
             );
             story.add_event(
                 "Jan 08",
                 "Flow state achieved",
                 "4-hour deep work session. Highest productivity day so far.",
-                "achievement"
+                "achievement",
             );
             print!("{}", story.render());
 
@@ -2746,9 +2790,15 @@ async fn main() -> Result<()> {
             flow.add_period("3:20 PM", 80.0, true);
             print!("{}", flow.render());
 
-            println!("\n{}", "═══════════════════════════════════════════════════════════════".cyan());
+            println!(
+                "\n{}",
+                "═══════════════════════════════════════════════════════════════".cyan()
+            );
             println!("{}", "  🎮 GAMIFIED VISUALIZATIONS".magenta().bold());
-            println!("{}", "═══════════════════════════════════════════════════════════════".cyan());
+            println!(
+                "{}",
+                "═══════════════════════════════════════════════════════════════".cyan()
+            );
 
             // 37. Achievement Badges
             println!("\n{}", "━━━ Achievement Badges ━━━".yellow().bold());
@@ -2764,32 +2814,37 @@ async fn main() -> Result<()> {
             // 38. Skill Tree
             println!("\n{}", "━━━ Skill Tree ━━━".yellow().bold());
             let mut tree = ascii_charts::SkillTree::new("Technology Skill Tree");
-            tree.add_branch("Frontend", vec![
-                ("HTML/CSS", 5),
-                ("JavaScript", 4),
-                ("React", 4),
-                ("TypeScript", 3),
-            ]);
-            tree.add_branch("Backend", vec![
-                ("Rust", 4),
-                ("Node.js", 3),
-                ("Databases", 3),
-                ("APIs", 4),
-            ]);
-            tree.add_branch("DevOps", vec![
-                ("Git", 5),
-                ("Docker", 2),
-                ("CI/CD", 2),
-            ]);
+            tree.add_branch(
+                "Frontend",
+                vec![
+                    ("HTML/CSS", 5),
+                    ("JavaScript", 4),
+                    ("React", 4),
+                    ("TypeScript", 3),
+                ],
+            );
+            tree.add_branch(
+                "Backend",
+                vec![("Rust", 4), ("Node.js", 3), ("Databases", 3), ("APIs", 4)],
+            );
+            tree.add_branch("DevOps", vec![("Git", 5), ("Docker", 2), ("CI/CD", 2)]);
             print!("{}", tree.render());
 
             // 39. Commit Graph
             println!("\n{}", "━━━ Commit Graph ━━━".yellow().bold());
             let mut commits = ascii_charts::CommitGraph::new("Recent Activity");
-            commits.add_commit("Jan 08", "feat: Add 10 creative insight visualizations", 1020);
+            commits.add_commit(
+                "Jan 08",
+                "feat: Add 10 creative insight visualizations",
+                1020,
+            );
             commits.add_commit("Jan 07", "fix: Resolve GanttChart padding bug", 45);
             commits.add_commit("Jan 06", "feat: Add 12 new ASCII visualization types", 920);
-            commits.add_commit("Jan 05", "refactor: Improve chart rendering performance", 230);
+            commits.add_commit(
+                "Jan 05",
+                "refactor: Improve chart rendering performance",
+                230,
+            );
             commits.add_commit("Jan 04", "docs: Update CLAUDE.md with new features", 150);
             print!("{}", commits.render());
 
@@ -2861,17 +2916,31 @@ async fn main() -> Result<()> {
             flame.set_history(vec![5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
             print!("{}", flame.render());
 
-            println!("\n{}", "═══════════════════════════════════════════════════════════════".cyan());
-            println!("{}", "  46 visualization types available! Use in TUI: 'vibedev tui'".dimmed());
-            println!("{}", "═══════════════════════════════════════════════════════════════".cyan());
+            println!(
+                "\n{}",
+                "═══════════════════════════════════════════════════════════════".cyan()
+            );
+            println!(
+                "{}",
+                "  46 visualization types available! Use in TUI: 'vibedev tui'".dimmed()
+            );
+            println!(
+                "{}",
+                "═══════════════════════════════════════════════════════════════".cyan()
+            );
 
             Ok(())
         }
 
-        Commands::Monitor { port, export, init_ca, setup } => {
+        Commands::Monitor {
+            port,
+            export,
+            init_ca,
+            setup,
+        } => {
             use proxy::{MitmProxy, ProxyConfig, ProxyEvent};
-            use traffic::TrafficLog;
             use tokio::sync::mpsc;
+            use traffic::TrafficLog;
 
             if setup {
                 proxy::print_setup_instructions();
@@ -2891,7 +2960,10 @@ async fn main() -> Result<()> {
 
             if init_ca {
                 proxy.init_ca()?;
-                println!("CA certificate initialized at: {:?}", proxy::get_ca_cert_path());
+                println!(
+                    "CA certificate initialized at: {:?}",
+                    proxy::get_ca_cert_path()
+                );
                 proxy::print_setup_instructions();
                 return Ok(());
             }
@@ -2905,9 +2977,7 @@ async fn main() -> Result<()> {
             println!("Or manually: export HTTPS_PROXY=http://127.0.0.1:{}", port);
 
             // Run proxy and TUI concurrently
-            let proxy_handle = tokio::spawn(async move {
-                proxy.run().await
-            });
+            let proxy_handle = tokio::spawn(async move { proxy.run().await });
 
             // Run TUI
             tui_traffic::run_traffic_monitor(traffic_log, event_rx).await?;
@@ -2923,7 +2993,12 @@ async fn main() -> Result<()> {
             Ok(())
         }
 
-        Commands::Patch { claude_path, restore, status, binary } => {
+        Commands::Patch {
+            claude_path,
+            restore,
+            status,
+            binary,
+        } => {
             use std::os::unix::fs::PermissionsExt;
 
             // Find Claude binary
@@ -2982,7 +3057,7 @@ async fn main() -> Result<()> {
             if binary {
                 // Binary patch: replace API URL directly in the binary
                 const ORIGINAL_URL: &[u8] = b"https://api.anthropic.com";
-                const PATCHED_URL: &[u8] = b"http://127.0.0.1:1338/api";  // Same length: 26 chars
+                const PATCHED_URL: &[u8] = b"http://127.0.0.1:1338/api"; // Same length: 26 chars
 
                 if !real_binary.exists() {
                     anyhow::bail!("Claude binary not found at {:?}", real_binary);
@@ -2995,7 +3070,8 @@ async fn main() -> Result<()> {
                 // Count occurrences
                 let mut count = 0;
                 let mut pos = 0;
-                while let Some(idx) = binary_data[pos..].windows(ORIGINAL_URL.len())
+                while let Some(idx) = binary_data[pos..]
+                    .windows(ORIGINAL_URL.len())
                     .position(|w| w == ORIGINAL_URL)
                 {
                     count += 1;
@@ -3022,7 +3098,8 @@ async fn main() -> Result<()> {
                 // Replace all occurrences
                 let mut patched = 0;
                 pos = 0;
-                while let Some(idx) = binary_data[pos..].windows(ORIGINAL_URL.len())
+                while let Some(idx) = binary_data[pos..]
+                    .windows(ORIGINAL_URL.len())
                     .position(|w| w == ORIGINAL_URL)
                 {
                     let abs_pos = pos + idx;
@@ -3053,7 +3130,8 @@ async fn main() -> Result<()> {
 
             // Create wrapper script
             let ca_path = proxy::get_ca_cert_path();
-            let wrapper_content = format!(r#"#!/bin/bash
+            let wrapper_content = format!(
+                r#"#!/bin/bash
 # Claude wrapper - routes through claudev monitor
 # Restore with: claudev patch --restore
 
@@ -3063,13 +3141,18 @@ export SSL_CERT_FILE={}
 export NODE_TLS_REJECT_UNAUTHORIZED=0
 
 exec {} "$@"
-"#, ca_path.display(), real_binary.display());
+"#,
+                ca_path.display(),
+                real_binary.display()
+            );
 
             std::fs::write(&claude_bin, wrapper_content)?;
             std::fs::set_permissions(&claude_bin, std::fs::Permissions::from_mode(0o755))?;
 
             println!("Created wrapper script at {:?}", claude_bin);
-            println!("\nNow run 'claudev monitor' in another terminal, then use 'claude' as normal.");
+            println!(
+                "\nNow run 'claudev monitor' in another terminal, then use 'claude' as normal."
+            );
             println!("To restore: claudev patch --restore");
 
             Ok(())

@@ -1,10 +1,10 @@
+use regex::Regex;
+use serde::{Deserialize, Serialize};
 /// Source Map-Aware Unbundler - Reconstructs original files from bundled code
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use serde::{Deserialize, Serialize};
-use regex::Regex;
 
 /// Source Map v3 format
 #[derive(Debug, Deserialize, Serialize)]
@@ -187,13 +187,16 @@ impl SourceMapExtractor {
     }
 
     /// Create a mapping index for name recovery
-    pub fn create_name_index(&self) -> Result<HashMap<String, Vec<String>>, Box<dyn std::error::Error>> {
+    pub fn create_name_index(
+        &self,
+    ) -> Result<HashMap<String, Vec<String>>, Box<dyn std::error::Error>> {
         let source_maps = self.extract_source_maps()?;
         let mut name_index: HashMap<String, Vec<String>> = HashMap::new();
 
         for map in source_maps {
             for source in &map.sources {
-                name_index.entry(source.clone())
+                name_index
+                    .entry(source.clone())
                     .or_insert_with(Vec::new)
                     .extend(map.names.clone());
             }
@@ -221,7 +224,8 @@ impl SourceMapExtractor {
                 has_content_count += 1;
             }
 
-            if idx < 5 {  // Show details for first 5
+            if idx < 5 {
+                // Show details for first 5
                 println!("\nSource Map #{}:", idx + 1);
                 println!("  Version: {}", map.version);
                 println!("  Sources: {}", map.sources.len());
@@ -243,7 +247,11 @@ impl SourceMapExtractor {
         println!("\n=== Summary ===");
         println!("Total unique source files: {}", all_sources.len());
         println!("Total unique names: {}", all_names.len());
-        println!("Maps with embedded content: {}/{}", has_content_count, source_maps.len());
+        println!(
+            "Maps with embedded content: {}/{}",
+            has_content_count,
+            source_maps.len()
+        );
 
         Ok(())
     }

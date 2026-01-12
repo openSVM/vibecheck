@@ -10,8 +10,8 @@ use tantivy::schema::*;
 use tantivy::{doc, Index, IndexWriter};
 
 use crate::discovery::LogDiscovery;
-use crate::models::{DiscoveryFindings, LogLocation};
 use crate::models::{format_bytes, LogType};
+use crate::models::{DiscoveryFindings, LogLocation};
 use crate::parsers::claude::ClaudeParser;
 use crate::parsers::cline::ClineParser;
 use crate::parsers::cursor::CursorParser;
@@ -192,9 +192,7 @@ impl IndexBuilder {
             let pb = ProgressBar::new(total_files as u64);
             pb.set_style(
                 ProgressStyle::default_bar()
-                    .template(
-                        "   [{bar:40.cyan/blue}] {pos}/{len} files ({msg}) ETA: {eta}",
-                    )
+                    .template("   [{bar:40.cyan/blue}] {pos}/{len} files ({msg}) ETA: {eta}")
                     .unwrap()
                     .progress_chars("█▓▒░ "),
             );
@@ -225,15 +223,13 @@ impl IndexBuilder {
 
         for location in locations {
             // Try each parser
-            let parsed = parsers
-                .iter()
-                .find_map(|parser| {
-                    if parser.can_parse(&location.path) {
-                        parser.parse(&location.path).ok()
-                    } else {
-                        None
-                    }
-                });
+            let parsed = parsers.iter().find_map(|parser| {
+                if parser.can_parse(&location.path) {
+                    parser.parse(&location.path).ok()
+                } else {
+                    None
+                }
+            });
 
             if let Some(parsed_log) = parsed {
                 // Index entries in batches
@@ -284,9 +280,7 @@ impl IndexBuilder {
         }
 
         // Commit index
-        writer
-            .commit()
-            .context("Failed to commit index")?;
+        writer.commit().context("Failed to commit index")?;
 
         let total_docs = doc_counter.load(Ordering::SeqCst);
         let index_size = self.get_index_size()?;
@@ -302,9 +296,8 @@ impl IndexBuilder {
 
     /// Deletes documents by file paths (for incremental updates)
     fn delete_docs_by_paths(&mut self, locations: &[LogLocation]) -> Result<()> {
-        let mut writer: IndexWriter<TantivyDocument> = self
-            .index
-            .writer(MEMORY_BUDGET_MB * 1_024 * 1_024)?;
+        let mut writer: IndexWriter<TantivyDocument> =
+            self.index.writer(MEMORY_BUDGET_MB * 1_024 * 1_024)?;
 
         let file_path_field = self.schema.get_field(FIELD_FILE_PATH)?;
 

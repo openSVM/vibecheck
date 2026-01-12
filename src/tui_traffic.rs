@@ -29,10 +29,7 @@ pub struct TrafficMonitorApp {
 }
 
 impl TrafficMonitorApp {
-    pub fn new(
-        traffic_log: TrafficLog,
-        event_rx: mpsc::UnboundedReceiver<ProxyEvent>,
-    ) -> Self {
+    pub fn new(traffic_log: TrafficLog, event_rx: mpsc::UnboundedReceiver<ProxyEvent>) -> Self {
         Self {
             traffic_log,
             event_rx,
@@ -46,7 +43,10 @@ impl TrafficMonitorApp {
     }
 
     /// Run the TUI event loop
-    pub async fn run(&mut self, terminal: &mut ratatui::Terminal<impl ratatui::backend::Backend>) -> io::Result<()> {
+    pub async fn run(
+        &mut self,
+        terminal: &mut ratatui::Terminal<impl ratatui::backend::Backend>,
+    ) -> io::Result<()> {
         loop {
             // Draw UI
             terminal.draw(|f| self.draw(f))?;
@@ -79,7 +79,11 @@ impl TrafficMonitorApp {
             KeyCode::Char('p') | KeyCode::Char(' ') => self.paused = !self.paused,
             KeyCode::Tab => self.selected_tab = (self.selected_tab + 1) % 3,
             KeyCode::BackTab => {
-                self.selected_tab = if self.selected_tab == 0 { 2 } else { self.selected_tab - 1 };
+                self.selected_tab = if self.selected_tab == 0 {
+                    2
+                } else {
+                    self.selected_tab - 1
+                };
             }
             KeyCode::Up | KeyCode::Char('k') => {
                 self.scroll_offset = self.scroll_offset.saturating_sub(1);
@@ -99,14 +103,26 @@ impl TrafficMonitorApp {
             ProxyEvent::RequestStarted { id, model, stream } => {
                 format!("#{} {} stream={}", id, model, stream)
             }
-            ProxyEvent::RequestCompleted { id, tokens_in, tokens_out, latency_ms } => {
-                format!("#{} done: {}in/{}out {}ms", id, tokens_in, tokens_out, latency_ms)
+            ProxyEvent::RequestCompleted {
+                id,
+                tokens_in,
+                tokens_out,
+                latency_ms,
+            } => {
+                format!(
+                    "#{} done: {}in/{}out {}ms",
+                    id, tokens_in, tokens_out, latency_ms
+                )
             }
             ProxyEvent::RequestFailed { id, error } => {
                 format!("#{} ERROR: {}", id, error)
             }
             ProxyEvent::StreamChunk { id, text } => {
-                format!("#{} chunk: {}...", id, text.chars().take(50).collect::<String>())
+                format!(
+                    "#{} chunk: {}...",
+                    id,
+                    text.chars().take(50).collect::<String>()
+                )
             }
         };
 
@@ -141,10 +157,18 @@ impl TrafficMonitorApp {
     fn draw_tabs(&self, f: &mut Frame, area: Rect) {
         let titles = vec!["Live", "Stats", "History"];
         let tabs = Tabs::new(titles)
-            .block(Block::default().borders(Borders::ALL).title("Claude Traffic Monitor"))
+            .block(
+                Block::default()
+                    .borders(Borders::ALL)
+                    .title("Claude Traffic Monitor"),
+            )
             .select(self.selected_tab)
             .style(Style::default().fg(Color::White))
-            .highlight_style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD));
+            .highlight_style(
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD),
+            );
         f.render_widget(tabs, area);
     }
 
@@ -191,7 +215,9 @@ impl TrafficMonitorApp {
             Line::from(""),
             Line::from(Span::styled(
                 format!("Cost: ${:.4}", stats.total_cost_usd),
-                Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD),
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD),
             )),
             Line::from(format!("Avg latency: {:.0}ms", stats.avg_latency_ms)),
         ];
@@ -219,15 +245,30 @@ impl TrafficMonitorApp {
 
         let token_text = vec![
             Line::from(format!("Total tokens: {}", total_tokens)),
-            Line::from(format!("  Input:  {} ({:.1}%)", stats.total_input_tokens, input_pct)),
-            Line::from(format!("  Output: {} ({:.1}%)", stats.total_output_tokens, 100 - input_pct)),
+            Line::from(format!(
+                "  Input:  {} ({:.1}%)",
+                stats.total_input_tokens, input_pct
+            )),
+            Line::from(format!(
+                "  Output: {} ({:.1}%)",
+                stats.total_output_tokens,
+                100 - input_pct
+            )),
             Line::from(""),
-            Line::from(format!("Cache read tokens: {}", stats.total_cache_read_tokens)),
-            Line::from(format!("Cache write tokens: {}", stats.total_cache_write_tokens)),
+            Line::from(format!(
+                "Cache read tokens: {}",
+                stats.total_cache_read_tokens
+            )),
+            Line::from(format!(
+                "Cache write tokens: {}",
+                stats.total_cache_write_tokens
+            )),
             Line::from(""),
             Line::from(Span::styled(
                 format!("Estimated cost: ${:.6}", stats.total_cost_usd),
-                Style::default().fg(Color::Green).add_modifier(Modifier::BOLD),
+                Style::default()
+                    .fg(Color::Green)
+                    .add_modifier(Modifier::BOLD),
             )),
         ];
 
@@ -248,12 +289,21 @@ impl TrafficMonitorApp {
             .collect();
 
         if model_rows.is_empty() {
-            model_rows.push(Row::new(vec![Cell::from("No requests yet"), Cell::from("-")]));
+            model_rows.push(Row::new(vec![
+                Cell::from("No requests yet"),
+                Cell::from("-"),
+            ]));
         }
 
-        let model_table = Table::new(model_rows, [Constraint::Percentage(70), Constraint::Percentage(30)])
-            .header(Row::new(vec!["Model", "Requests"]).style(Style::default().add_modifier(Modifier::BOLD)))
-            .block(Block::default().borders(Borders::ALL).title("Models Used"));
+        let model_table = Table::new(
+            model_rows,
+            [Constraint::Percentage(70), Constraint::Percentage(30)],
+        )
+        .header(
+            Row::new(vec!["Model", "Requests"])
+                .style(Style::default().add_modifier(Modifier::BOLD)),
+        )
+        .block(Block::default().borders(Borders::ALL).title("Models Used"));
         f.render_widget(model_table, chunks[1]);
     }
 
@@ -318,7 +368,11 @@ impl TrafficMonitorApp {
             Row::new(vec!["ID", "Time", "Model", "Status", "Tokens", "Latency"])
                 .style(Style::default().add_modifier(Modifier::BOLD)),
         )
-        .block(Block::default().borders(Borders::ALL).title("Request History"));
+        .block(
+            Block::default()
+                .borders(Borders::ALL)
+                .title("Request History"),
+        );
 
         f.render_widget(table, area);
     }
@@ -331,7 +385,11 @@ impl TrafficMonitorApp {
             Span::styled(
                 format!(" {} ", status),
                 Style::default()
-                    .fg(if self.paused { Color::Yellow } else { Color::Green })
+                    .fg(if self.paused {
+                        Color::Yellow
+                    } else {
+                        Color::Green
+                    })
                     .add_modifier(Modifier::BOLD),
             ),
             Span::raw(" | "),
@@ -345,8 +403,8 @@ impl TrafficMonitorApp {
             Span::raw("q: quit  p: pause  Tab: switch  ↑↓: scroll"),
         ]);
 
-        let status_widget = Paragraph::new(status_line)
-            .block(Block::default().borders(Borders::ALL));
+        let status_widget =
+            Paragraph::new(status_line).block(Block::default().borders(Borders::ALL));
         f.render_widget(status_widget, area);
     }
 }

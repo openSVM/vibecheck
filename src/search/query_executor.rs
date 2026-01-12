@@ -185,31 +185,46 @@ impl QueryExecutor {
         if let Some(ref tool) = query.tool {
             let tool_field = self.schema.get_field(FIELD_TOOL)?;
             let term = Term::from_field_text(tool_field, tool);
-            subqueries.push((Occur::Must, Box::new(TermQuery::new(term, IndexRecordOption::Basic))));
+            subqueries.push((
+                Occur::Must,
+                Box::new(TermQuery::new(term, IndexRecordOption::Basic)),
+            ));
         }
 
         if let Some(ref log_type) = query.log_type {
             let log_type_field = self.schema.get_field(FIELD_LOG_TYPE)?;
             let term = Term::from_field_text(log_type_field, log_type);
-            subqueries.push((Occur::Must, Box::new(TermQuery::new(term, IndexRecordOption::Basic))));
+            subqueries.push((
+                Occur::Must,
+                Box::new(TermQuery::new(term, IndexRecordOption::Basic)),
+            ));
         }
 
         if let Some(ref category) = query.category {
             let category_field = self.schema.get_field(FIELD_CATEGORY)?;
             let term = Term::from_field_text(category_field, category);
-            subqueries.push((Occur::Must, Box::new(TermQuery::new(term, IndexRecordOption::Basic))));
+            subqueries.push((
+                Occur::Must,
+                Box::new(TermQuery::new(term, IndexRecordOption::Basic)),
+            ));
         }
 
         if let Some(ref level) = query.level {
             let level_field = self.schema.get_field(FIELD_LEVEL)?;
             let term = Term::from_field_text(level_field, level);
-            subqueries.push((Occur::Must, Box::new(TermQuery::new(term, IndexRecordOption::Basic))));
+            subqueries.push((
+                Occur::Must,
+                Box::new(TermQuery::new(term, IndexRecordOption::Basic)),
+            ));
         }
 
         if let Some(ref project) = query.project {
             let project_field = self.schema.get_field(FIELD_PROJECT)?;
             let term = Term::from_field_text(project_field, project);
-            subqueries.push((Occur::Must, Box::new(TermQuery::new(term, IndexRecordOption::Basic))));
+            subqueries.push((
+                Occur::Must,
+                Box::new(TermQuery::new(term, IndexRecordOption::Basic)),
+            ));
         }
 
         // Date range filter (simplified - would need proper range query in production)

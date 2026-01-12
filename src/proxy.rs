@@ -5,7 +5,9 @@
 
 use crate::traffic::TrafficLog;
 use anyhow::Result;
-use rcgen::{Certificate, CertificateParams, DistinguishedName, DnType, KeyPair, PKCS_ECDSA_P256_SHA256};
+use rcgen::{
+    Certificate, CertificateParams, DistinguishedName, DnType, KeyPair, PKCS_ECDSA_P256_SHA256,
+};
 use std::fs;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -16,10 +18,25 @@ use tokio::sync::mpsc;
 /// Event sent from proxy to TUI
 #[derive(Debug, Clone)]
 pub enum ProxyEvent {
-    RequestStarted { id: u64, model: String, stream: bool },
-    RequestCompleted { id: u64, tokens_in: u64, tokens_out: u64, latency_ms: u64 },
-    RequestFailed { id: u64, error: String },
-    StreamChunk { id: u64, text: String },
+    RequestStarted {
+        id: u64,
+        model: String,
+        stream: bool,
+    },
+    RequestCompleted {
+        id: u64,
+        tokens_in: u64,
+        tokens_out: u64,
+        latency_ms: u64,
+    },
+    RequestFailed {
+        id: u64,
+        error: String,
+    },
+    StreamChunk {
+        id: u64,
+        text: String,
+    },
 }
 
 /// MITM Proxy configuration
@@ -171,10 +188,7 @@ async fn handle_connection(
 }
 
 /// Handle CONNECT method for HTTPS proxying
-async fn handle_connect(
-    mut client_stream: TcpStream,
-    request: &str,
-) -> Result<()> {
+async fn handle_connect(mut client_stream: TcpStream, request: &str) -> Result<()> {
     // Parse CONNECT host:port
     let parts: Vec<&str> = request.split_whitespace().collect();
     if parts.len() < 2 {
@@ -183,7 +197,10 @@ async fn handle_connect(
 
     let host_port = parts[1];
     let (host, port) = if let Some(idx) = host_port.rfind(':') {
-        (&host_port[..idx], host_port[idx + 1..].parse().unwrap_or(443))
+        (
+            &host_port[..idx],
+            host_port[idx + 1..].parse().unwrap_or(443),
+        )
     } else {
         (host_port, 443)
     };
@@ -228,10 +245,7 @@ async fn tunnel_streams(mut client: TcpStream, mut server: TcpStream) -> Result<
 }
 
 /// Handle regular HTTP proxy request
-async fn handle_http(
-    mut client_stream: TcpStream,
-    initial_data: &[u8],
-) -> Result<()> {
+async fn handle_http(mut client_stream: TcpStream, initial_data: &[u8]) -> Result<()> {
     // Parse the HTTP request
     let request_str = String::from_utf8_lossy(initial_data);
     let lines: Vec<&str> = request_str.lines().collect();

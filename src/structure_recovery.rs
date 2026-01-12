@@ -1,13 +1,13 @@
+use regex::Regex;
 /// Project Structure Recovery from Source Maps
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use regex::Regex;
 
-use crate::sourcemap_unbundler::{SourceMap, SourceMapExtractor};
-use crate::deobfuscator::JSDeobfuscator;
 use crate::behavior_analyzer::BehaviorAnalyzer;
+use crate::deobfuscator::JSDeobfuscator;
+use crate::sourcemap_unbundler::{SourceMap, SourceMapExtractor};
 
 pub struct StructureRecovery {
     binary_path: PathBuf,
@@ -40,7 +40,10 @@ impl StructureRecovery {
         println!("[*] Step 3: Distributing code to files using heuristics...");
         self.distribute_code(&file_paths, output_dir)?;
 
-        println!("[+] Recovery complete! Reconstructed {} files", file_paths.len());
+        println!(
+            "[+] Recovery complete! Reconstructed {} files",
+            file_paths.len()
+        );
         Ok(())
     }
 
@@ -160,8 +163,8 @@ impl StructureRecovery {
 
             // Optionally deobfuscate the code (skip for node_modules to save time)
             let final_code = if self.deobfuscate && !is_dependency {
-                let mut deobfuscator = JSDeobfuscator::new(module_code.clone())
-                    .with_verbosity(false);
+                let mut deobfuscator =
+                    JSDeobfuscator::new(module_code.clone()).with_verbosity(false);
                 deobfuscator.deobfuscate()
             } else {
                 module_code
@@ -174,13 +177,19 @@ impl StructureRecovery {
         println!("  [+] Application code files: {}", app_code_count);
         println!("  [+] Node modules files: {}", node_modules_count);
         if ai_generated_names > 0 {
-            println!("  [+] AI-generated semantic filenames: {} (marked with .AI suffix)", ai_generated_names);
+            println!(
+                "  [+] AI-generated semantic filenames: {} (marked with .AI suffix)",
+                ai_generated_names
+            );
         }
 
         // Generate package.json if dependencies were detected
         if !detected_dependencies.is_empty() {
             self.generate_package_json(output_dir, &detected_dependencies)?;
-            println!("  [+] Generated package.json with {} dependencies", detected_dependencies.len());
+            println!(
+                "  [+] Generated package.json with {} dependencies",
+                detected_dependencies.len()
+            );
         }
 
         // Create README explaining the recovery
@@ -194,12 +203,23 @@ impl StructureRecovery {
         let mut modules = Vec::new();
 
         // Pattern 1: __commonJS wrapped modules
-        let commonjs_re = Regex::new(r"var\s+require_(\w+)\s*=\s*__commonJS\(\(([^)]+)\)\s*=>\s*\{([^}]+(?:\{[^}]*\})*[^}]*)\}\)")?;
+        let commonjs_re = Regex::new(
+            r"var\s+require_(\w+)\s*=\s*__commonJS\(\(([^)]+)\)\s*=>\s*\{([^}]+(?:\{[^}]*\})*[^}]*)\}\)",
+        )?;
 
         for caps in commonjs_re.captures_iter(code) {
-            let name = caps.get(1).map(|m| m.as_str().to_string()).unwrap_or_default();
-            let params = caps.get(2).map(|m| m.as_str().to_string()).unwrap_or_default();
-            let body = caps.get(3).map(|m| m.as_str().to_string()).unwrap_or_default();
+            let name = caps
+                .get(1)
+                .map(|m| m.as_str().to_string())
+                .unwrap_or_default();
+            let params = caps
+                .get(2)
+                .map(|m| m.as_str().to_string())
+                .unwrap_or_default();
+            let body = caps
+                .get(3)
+                .map(|m| m.as_str().to_string())
+                .unwrap_or_default();
 
             modules.push(CodeModule {
                 name: name.clone(),
@@ -210,7 +230,8 @@ impl StructureRecovery {
         }
 
         // Pattern 2: ES6 modules with export
-        let export_re = Regex::new(r"export\s+(?:default\s+)?(?:class|function|const|let|var)\s+(\w+)")?;
+        let export_re =
+            Regex::new(r"export\s+(?:default\s+)?(?:class|function|const|let|var)\s+(\w+)")?;
 
         let mut current_pos = 0;
         for caps in export_re.captures_iter(code) {
@@ -233,7 +254,9 @@ impl StructureRecovery {
         }
 
         // Pattern 3: React components
-        let react_re = Regex::new(r"function\s+([A-Z]\w+)\s*\([^)]*\)\s*\{[^}]*(?:return\s+.*?<|React\.createElement)")?;
+        let react_re = Regex::new(
+            r"function\s+([A-Z]\w+)\s*\([^)]*\)\s*\{[^}]*(?:return\s+.*?<|React\.createElement)",
+        )?;
 
         for caps in react_re.captures_iter(code) {
             if let Some(name_match) = caps.get(1) {
@@ -268,14 +291,16 @@ impl StructureRecovery {
         for module in modules {
             // Try exact match first
             if file_paths.contains(&module.inferred_path) {
-                assignments.entry(module.inferred_path.clone())
+                assignments
+                    .entry(module.inferred_path.clone())
                     .or_insert_with(String::new)
                     .push_str(&format!("\n// Module: {}\n{}\n", module.name, module.code));
                 continue;
             }
 
             // Try fuzzy matching
-            let best_match = file_paths.iter()
+            let best_match = file_paths
+                .iter()
                 .filter(|p| self.path_similarity(&module.inferred_path, p) > 0.5)
                 .max_by(|a, b| {
                     self.path_similarity(&module.inferred_path, a)
@@ -284,17 +309,19 @@ impl StructureRecovery {
                 });
 
             if let Some(matched_path) = best_match {
-                assignments.entry(matched_path.clone())
+                assignments
+                    .entry(matched_path.clone())
                     .or_insert_with(String::new)
                     .push_str(&format!("\n// Module: {}\n{}\n", module.name, module.code));
             } else {
                 // Create a new file for unmatched modules - use semantic naming if possible
-                let mut fallback_path = if let Some(semantic_path) = self.infer_semantic_filename(&module.code) {
-                    semantic_path
-                } else {
-                    // Fall back to generic name with .AI suffix to mark for manual review
-                    format!("recovered/{}.js.AI", module.name)
-                };
+                let mut fallback_path =
+                    if let Some(semantic_path) = self.infer_semantic_filename(&module.code) {
+                        semantic_path
+                    } else {
+                        // Fall back to generic name with .AI suffix to mark for manual review
+                        format!("recovered/{}.js.AI", module.name)
+                    };
 
                 // Handle duplicates by adding counter
                 let base_path = fallback_path.clone();
@@ -333,7 +360,13 @@ impl StructureRecovery {
         }
 
         // Check for hooks (React)
-        if name.starts_with("use") && name.chars().nth(3).map(|c| c.is_uppercase()).unwrap_or(false) {
+        if name.starts_with("use")
+            && name
+                .chars()
+                .nth(3)
+                .map(|c| c.is_uppercase())
+                .unwrap_or(false)
+        {
             return format!("src/hooks/{}.ts", name);
         }
 
@@ -363,198 +396,307 @@ impl StructureRecovery {
         // Fallback to pattern matching (old approach)
         let patterns = [
             // Purpose: API Key & Secret Sanitization (found: AKIA, AWS key, AIza patterns)
-            (vec!["AKIA", "AWS key", "AIza", "[REDACTED", "sanitize"],
-             "src/security/apiKeySanitizer.ts.AI"),
-
+            (
+                vec!["AKIA", "AWS key", "AIza", "[REDACTED", "sanitize"],
+                "src/security/apiKeySanitizer.ts.AI",
+            ),
             // Purpose: Protocol Header Management (found: Claude-Escapes, Claude-Steers)
-            (vec!["Claude-Escapes", "Claude-Steers", "Claude-Permission", "Claude-Plan"],
-             "src/protocol/headerParser.ts.AI"),
-
+            (
+                vec![
+                    "Claude-Escapes",
+                    "Claude-Steers",
+                    "Claude-Permission",
+                    "Claude-Plan",
+                ],
+                "src/protocol/headerParser.ts.AI",
+            ),
             // Purpose: Telemetry & Event Tracking (found: recordDroppedEvent, tengu_)
-            (vec!["recordDroppedEvent", "tengu_", "trackEvent", "analytics"],
-             "src/telemetry/eventRecorder.ts.AI"),
-
+            (
+                vec!["recordDroppedEvent", "tengu_", "trackEvent", "analytics"],
+                "src/telemetry/eventRecorder.ts.AI",
+            ),
             // Purpose: Input Validation (found: datetime, email validation patterns)
-            (vec!["email({message:", "datetime({offset:", "validate", "schema"],
-             "src/validation/inputValidator.ts.AI"),
-
+            (
+                vec!["email({message:", "datetime({offset:", "validate", "schema"],
+                "src/validation/inputValidator.ts.AI",
+            ),
             // Purpose: Plan Mode Workflow (found: "Plan mode is active", isSubAgent)
-            (vec!["Plan mode is active", "isSubAgent", "planFilePath", "workflow"],
-             "src/planning/planModeController.ts.AI"),
-
+            (
+                vec![
+                    "Plan mode is active",
+                    "isSubAgent",
+                    "planFilePath",
+                    "workflow",
+                ],
+                "src/planning/planModeController.ts.AI",
+            ),
             // Purpose: Agent Lifecycle Management
-            (vec!["isSubAgent", "agentName", "agent lifecycle", "spawn agent"],
-             "src/agents/lifecycleManager.ts.AI"),
-
+            (
+                vec!["isSubAgent", "agentName", "agent lifecycle", "spawn agent"],
+                "src/agents/lifecycleManager.ts.AI",
+            ),
             // Purpose: Session & State Management
-            (vec!["SESSION_ACCESS_TOKEN", "session state", "snapshot", "checkpoint"],
-             "src/session/stateManager.ts.AI"),
-
+            (
+                vec![
+                    "SESSION_ACCESS_TOKEN",
+                    "session state",
+                    "snapshot",
+                    "checkpoint",
+                ],
+                "src/session/stateManager.ts.AI",
+            ),
             // Purpose: File Permission & Access Control
-            (vec!["Read-only except", "permission", "access control", "allowedPaths"],
-             "src/permissions/accessController.ts.AI"),
-
+            (
+                vec![
+                    "Read-only except",
+                    "permission",
+                    "access control",
+                    "allowedPaths",
+                ],
+                "src/permissions/accessController.ts.AI",
+            ),
             // Purpose: MCP Server Communication
-            (vec!["mcp serve", "MCP", "CLAUDE_CODE_ENTRYPOINT"],
-             "src/mcp/serverCommunication.ts.AI"),
-
+            (
+                vec!["mcp serve", "MCP", "CLAUDE_CODE_ENTRYPOINT"],
+                "src/mcp/serverCommunication.ts.AI",
+            ),
             // File Operations - Sync (discovered: 787 existsSync, 278 statSync)
-            (vec!["existsSync", "statSync", "readFileSync", "mkdirSync"],
-             "src/utils/fileSystemSync.ts.AI"),
-            (vec!["readdirSync", "unlinkSync", "rmdirSync", "writeFileSync"],
-             "src/utils/fileOps.ts.AI"),
-
+            (
+                vec!["existsSync", "statSync", "readFileSync", "mkdirSync"],
+                "src/utils/fileSystemSync.ts.AI",
+            ),
+            (
+                vec!["readdirSync", "unlinkSync", "rmdirSync", "writeFileSync"],
+                "src/utils/fileOps.ts.AI",
+            ),
             // DOM Manipulation (discovered: 11184 createElement!)
-            (vec!["createElement", "appendChild", "removeChild", "textContent"],
-             "src/dom/domManipulator.ts.AI"),
-            (vec!["addEventListener", "removeEventListener", "querySelector"],
-             "src/dom/eventHandlers.ts.AI"),
-
+            (
+                vec!["createElement", "appendChild", "removeChild", "textContent"],
+                "src/dom/domManipulator.ts.AI",
+            ),
+            (
+                vec!["addEventListener", "removeEventListener", "querySelector"],
+                "src/dom/eventHandlers.ts.AI",
+            ),
             // Data Parsing (discovered: 775 parseInt, 442 JSON.stringify)
-            (vec!["JSON.parse", "JSON.stringify", "parseInt", "parseFloat"],
-             "src/utils/dataParser.ts.AI"),
-            (vec!["encodeURIComponent", "decodeURIComponent", "atob", "btoa"],
-             "src/utils/encoding.ts.AI"),
-
+            (
+                vec!["JSON.parse", "JSON.stringify", "parseInt", "parseFloat"],
+                "src/utils/dataParser.ts.AI",
+            ),
+            (
+                vec!["encodeURIComponent", "decodeURIComponent", "atob", "btoa"],
+                "src/utils/encoding.ts.AI",
+            ),
             // Error Handling (discovered: 8632 throw, 8520 Error()!)
-            (vec!["throw new", "Error(", "try{", "catch("],
-             "src/errors/errorHandler.ts.AI"),
-            (vec!["Promise.reject", "reject(", "finally"],
-             "src/errors/promiseErrors.ts.AI"),
-
+            (
+                vec!["throw new", "Error(", "try{", "catch("],
+                "src/errors/errorHandler.ts.AI",
+            ),
+            (
+                vec!["Promise.reject", "reject(", "finally"],
+                "src/errors/promiseErrors.ts.AI",
+            ),
             // Async/Await (discovered: 6749 await, 3907 async)
-            (vec!["async ", "await ", "Promise.resolve"],
-             "src/async/asyncOps.ts.AI"),
-
+            (
+                vec!["async ", "await ", "Promise.resolve"],
+                "src/async/asyncOps.ts.AI",
+            ),
             // React Components & Hooks (discovered: 990 useState, 482 useEffect)
-            (vec!["useState", "useEffect", "useContext", "useMemo"],
-             "src/hooks/reactHooks.ts.AI"),
-            (vec!["React.createElement", "jsx", "Component"],
-             "src/components/ReactComponent.tsx.AI"),
-
+            (
+                vec!["useState", "useEffect", "useContext", "useMemo"],
+                "src/hooks/reactHooks.ts.AI",
+            ),
+            (
+                vec!["React.createElement", "jsx", "Component"],
+                "src/components/ReactComponent.tsx.AI",
+            ),
             // Process Management (discovered: 3026 process., 224 process.exit)
-            (vec!["process.exit", "process.argv", "process.cwd", "process.env"],
-             "src/process/processManager.ts.AI"),
-            (vec!["child_process", "spawn", "exec", "fork"],
-             "src/process/childProcess.ts.AI"),
-            (vec!["process.stdin", "process.stdout", "process.stderr"],
-             "src/process/stdio.ts.AI"),
-
+            (
+                vec!["process.exit", "process.argv", "process.cwd", "process.env"],
+                "src/process/processManager.ts.AI",
+            ),
+            (
+                vec!["child_process", "spawn", "exec", "fork"],
+                "src/process/childProcess.ts.AI",
+            ),
+            (
+                vec!["process.stdin", "process.stdout", "process.stderr"],
+                "src/process/stdio.ts.AI",
+            ),
             // CLI & Terminal (discovered: 90 process.argv, 36 commander)
-            (vec!["process.argv", "commander", "yargs", "readline"],
-             "src/cli/cliParser.ts.AI"),
-
+            (
+                vec!["process.argv", "commander", "yargs", "readline"],
+                "src/cli/cliParser.ts.AI",
+            ),
             // Timing (discovered: 1000 Date.now, 660 setTimeout)
-            (vec!["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
-             "src/utils/timers.ts.AI"),
-            (vec!["Date.now", "performance.now", "requestAnimationFrame"],
-             "src/utils/performance.ts.AI"),
-
+            (
+                vec!["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
+                "src/utils/timers.ts.AI",
+            ),
+            (
+                vec!["Date.now", "performance.now", "requestAnimationFrame"],
+                "src/utils/performance.ts.AI",
+            ),
             // String Operations (discovered: 2978 .join, 2498 .slice)
-            (vec![".join(", ".slice(", ".replace(", ".split("],
-             "src/utils/stringUtils.ts.AI"),
-            (vec!["RegExp", ".test(", ".match(", ".trim("],
-             "src/utils/regexUtils.ts.AI"),
-
+            (
+                vec![".join(", ".slice(", ".replace(", ".split("],
+                "src/utils/stringUtils.ts.AI",
+            ),
+            (
+                vec!["RegExp", ".test(", ".match(", ".trim("],
+                "src/utils/regexUtils.ts.AI",
+            ),
             // Network & HTTP
-            (vec!["http.createServer", "https.request", "listen"],
-             "src/server/httpServer.ts.AI"),
-            (vec!["socket.on", "socket.emit", "io.on"],
-             "src/socket/socketHandler.ts.AI"),
-            (vec!["fetch(", ".then(", ".catch("],
-             "src/api/httpClient.ts.AI"),
-
+            (
+                vec!["http.createServer", "https.request", "listen"],
+                "src/server/httpServer.ts.AI",
+            ),
+            (
+                vec!["socket.on", "socket.emit", "io.on"],
+                "src/socket/socketHandler.ts.AI",
+            ),
+            (
+                vec!["fetch(", ".then(", ".catch("],
+                "src/api/httpClient.ts.AI",
+            ),
             // Crypto & Security
-            (vec!["crypto.createHash", "randomBytes", "encrypt", "decrypt"],
-             "src/security/cryptoUtils.ts.AI"),
-
+            (
+                vec!["crypto.createHash", "randomBytes", "encrypt", "decrypt"],
+                "src/security/cryptoUtils.ts.AI",
+            ),
             // Streams & Buffers
-            (vec!["stream.Readable", "pipe", "Transform"],
-             "src/streams/streamHandler.ts.AI"),
-            (vec!["Buffer.from", "Buffer.alloc"],
-             "src/utils/bufferUtils.ts.AI"),
-
+            (
+                vec!["stream.Readable", "pipe", "Transform"],
+                "src/streams/streamHandler.ts.AI",
+            ),
+            (
+                vec!["Buffer.from", "Buffer.alloc"],
+                "src/utils/bufferUtils.ts.AI",
+            ),
             // Date/Time Operations (discovered: weekStartsOn, getFullYear, setFullYear)
-            (vec!["getFullYear", "setFullYear", "getMonth", "setMonth"],
-             "src/utils/dateUtils.ts.AI"),
-            (vec!["weekStartsOn", "getTime", "toISOString", "parseDate"],
-             "src/utils/timeUtils.ts.AI"),
-
+            (
+                vec!["getFullYear", "setFullYear", "getMonth", "setMonth"],
+                "src/utils/dateUtils.ts.AI",
+            ),
+            (
+                vec!["weekStartsOn", "getTime", "toISOString", "parseDate"],
+                "src/utils/timeUtils.ts.AI",
+            ),
             // Image Processing (discovered: imagePasteIds, isLoading)
-            (vec!["imagePasteIds", "image", "canvas", "drawImage"],
-             "src/utils/imageHandler.ts.AI"),
-            (vec!["isLoading", "loading", "spinner", "loadingState"],
-             "src/components/LoadingState.tsx.AI"),
-
+            (
+                vec!["imagePasteIds", "image", "canvas", "drawImage"],
+                "src/utils/imageHandler.ts.AI",
+            ),
+            (
+                vec!["isLoading", "loading", "spinner", "loadingState"],
+                "src/components/LoadingState.tsx.AI",
+            ),
             // Bit Operations (discovered: getLowestSetBit, compareTo)
-            (vec!["getLowestSetBit", "bitwise", "<<", ">>"],
-             "src/utils/bitOperations.ts.AI"),
-
+            (
+                vec!["getLowestSetBit", "bitwise", "<<", ">>"],
+                "src/utils/bitOperations.ts.AI",
+            ),
             // Object Utilities & Polyfills (discovered: prototype, hasOwnProperty, construct)
-            (vec!["prototype", "hasOwnProperty", "Object.keys", "Object.values"],
-             "src/utils/objectUtils.ts.AI"),
-            (vec!["polyfill", "__proto__", "defineProperty"],
-             "src/polyfills/objectPolyfill.ts.AI"),
-
+            (
+                vec![
+                    "prototype",
+                    "hasOwnProperty",
+                    "Object.keys",
+                    "Object.values",
+                ],
+                "src/utils/objectUtils.ts.AI",
+            ),
+            (
+                vec!["polyfill", "__proto__", "defineProperty"],
+                "src/polyfills/objectPolyfill.ts.AI",
+            ),
             // Database
-            (vec!["database", "db", "query", "connection", "pool"],
-             "src/database/dbConnection.js.AI"),
-            (vec!["mongoose", "schema", "model"],
-             "src/models/schema.js.AI"),
-            (vec!["sequelize", "findOne", "findAll"],
-             "src/models/queries.js.AI"),
-
+            (
+                vec!["database", "db", "query", "connection", "pool"],
+                "src/database/dbConnection.js.AI",
+            ),
+            (
+                vec!["mongoose", "schema", "model"],
+                "src/models/schema.js.AI",
+            ),
+            (
+                vec!["sequelize", "findOne", "findAll"],
+                "src/models/queries.js.AI",
+            ),
             // Validation & Middleware
-            (vec!["validate", "validator", "schema", "yup", "joi"],
-             "src/middleware/validation.js.AI"),
-            (vec!["middleware", "next()", "req", "res"],
-             "src/middleware/handler.js.AI"),
-
+            (
+                vec!["validate", "validator", "schema", "yup", "joi"],
+                "src/middleware/validation.js.AI",
+            ),
+            (
+                vec!["middleware", "next()", "req", "res"],
+                "src/middleware/handler.js.AI",
+            ),
             // UI Components
-            (vec!["Button", "onClick", "className", "props"],
-             "src/components/Button.tsx.AI"),
-            (vec!["Form", "input", "onSubmit", "formData"],
-             "src/components/Form.tsx.AI"),
-            (vec!["Modal", "dialog", "isOpen", "onClose"],
-             "src/components/Modal.tsx.AI"),
-
+            (
+                vec!["Button", "onClick", "className", "props"],
+                "src/components/Button.tsx.AI",
+            ),
+            (
+                vec!["Form", "input", "onSubmit", "formData"],
+                "src/components/Form.tsx.AI",
+            ),
+            (
+                vec!["Modal", "dialog", "isOpen", "onClose"],
+                "src/components/Modal.tsx.AI",
+            ),
             // State Management
-            (vec!["useState", "useEffect", "useContext"],
-             "src/hooks/useCustomHook.ts.AI"),
-            (vec!["redux", "dispatch", "action", "reducer"],
-             "src/store/reducer.js.AI"),
-            (vec!["createSlice", "configureStore"],
-             "src/store/slice.js.AI"),
-
+            (
+                vec!["useState", "useEffect", "useContext"],
+                "src/hooks/useCustomHook.ts.AI",
+            ),
+            (
+                vec!["redux", "dispatch", "action", "reducer"],
+                "src/store/reducer.js.AI",
+            ),
+            (
+                vec!["createSlice", "configureStore"],
+                "src/store/slice.js.AI",
+            ),
             // Utils & Helpers
-            (vec!["format", "parse", "convert", "transform"],
-             "src/utils/formatter.js.AI"),
-            (vec!["logger", "log", "console", "debug"],
-             "src/utils/logger.js.AI"),
-            (vec!["config", "env", "process.env"],
-             "src/config/config.js.AI"),
-
+            (
+                vec!["format", "parse", "convert", "transform"],
+                "src/utils/formatter.js.AI",
+            ),
+            (
+                vec!["logger", "log", "console", "debug"],
+                "src/utils/logger.js.AI",
+            ),
+            (
+                vec!["config", "env", "process.env"],
+                "src/config/config.js.AI",
+            ),
             // Testing
-            (vec!["test", "expect", "describe", "it("],
-             "tests/spec.test.js.AI"),
-            (vec!["mock", "jest", "spy"],
-             "tests/mocks.js.AI"),
-
+            (
+                vec!["test", "expect", "describe", "it("],
+                "tests/spec.test.js.AI",
+            ),
+            (vec!["mock", "jest", "spy"], "tests/mocks.js.AI"),
             // Error Handling
-            (vec!["Error", "throw", "catch", "try"],
-             "src/errors/errorHandler.js.AI"),
-
+            (
+                vec!["Error", "throw", "catch", "try"],
+                "src/errors/errorHandler.js.AI",
+            ),
             // File Operations
-            (vec!["fs", "readFile", "writeFile", "path"],
-             "src/utils/fileHandler.js.AI"),
-
+            (
+                vec!["fs", "readFile", "writeFile", "path"],
+                "src/utils/fileHandler.js.AI",
+            ),
             // WebSocket & Real-time
-            (vec!["socket", "io", "emit", "on("],
-             "src/socket/socketHandler.js.AI"),
+            (
+                vec!["socket", "io", "emit", "on("],
+                "src/socket/socketHandler.js.AI",
+            ),
         ];
 
         for (keywords, path) in &patterns {
-            let matches = keywords.iter()
+            let matches = keywords
+                .iter()
                 .filter(|k| code.to_lowercase().contains(&k.to_lowercase()))
                 .count();
 
@@ -572,7 +714,8 @@ impl StructureRecovery {
         let parts1: Vec<&str> = path1.split('/').collect();
         let parts2: Vec<&str> = path2.split('/').collect();
 
-        let common_parts = parts1.iter()
+        let common_parts = parts1
+            .iter()
             .zip(parts2.iter())
             .filter(|(a, b)| a == b)
             .count();
@@ -615,9 +758,21 @@ impl StructureRecovery {
 
         // Check for common library names
         let common_libs = [
-            "react", "lodash", "axios", "express", "moment",
-            "webpack", "babel", "typescript", "esbuild", "rollup",
-            "vue", "angular", "jquery", "underscore", "chalk",
+            "react",
+            "lodash",
+            "axios",
+            "express",
+            "moment",
+            "webpack",
+            "babel",
+            "typescript",
+            "esbuild",
+            "rollup",
+            "vue",
+            "angular",
+            "jquery",
+            "underscore",
+            "chalk",
         ];
 
         let has_lib_reference = common_libs.iter().any(|lib| {
@@ -650,7 +805,10 @@ impl StructureRecovery {
 
         // Try detecting from common library patterns in code
         let common_libs = [
-            ("react", vec!["React.createElement", "useState", "useEffect", "Component"]),
+            (
+                "react",
+                vec!["React.createElement", "useState", "useEffect", "Component"],
+            ),
             ("lodash", vec!["lodash", "_.map", "_.forEach"]),
             ("axios", vec!["axios", ".get(", ".post("]),
             ("express", vec!["express", "app.get", "app.post"]),
@@ -689,7 +847,7 @@ impl StructureRecovery {
         deps_json.push_str("  }");
 
         let package_json = format!(
-r#"{{
+            r#"{{
   "name": "recovered-project",
   "version": "1.0.0",
   "description": "Recovered from bundled JavaScript",
@@ -729,7 +887,7 @@ r#"{{
         };
 
         let readme_content = format!(
-r#"# Recovered Project Structure
+            r#"# Recovered Project Structure
 
 This directory was reconstructed from source map fragments and heuristic analysis.
 
@@ -788,7 +946,11 @@ These require **manual review** to:
             file_paths.len(),
             deobfuscation_note,
             self.format_directory_tree(file_paths),
-            if self.deobfuscate { "\n4. **Deobfuscation**: Variable names were renamed using pattern analysis" } else { "" },
+            if self.deobfuscate {
+                "\n4. **Deobfuscation**: Variable names were renamed using pattern analysis"
+            } else {
+                ""
+            },
             limitations_note,
             self.categorize_files(file_paths)
         );
@@ -804,7 +966,9 @@ These require **manual review** to:
         for path in paths {
             if let Some(dir) = Path::new(path).parent() {
                 let dir_str = dir.to_string_lossy().to_string();
-                dirs.entry(dir_str).or_insert_with(Vec::new).push(path.clone());
+                dirs.entry(dir_str)
+                    .or_insert_with(Vec::new)
+                    .push(path.clone());
             }
         }
 
