@@ -205,7 +205,8 @@ impl LineChart {
                 if let Some(py) = prev_y {
                     if i > 0 {
                         let prev_point = &series.data[i - 1];
-                        let prev_time_offset = (prev_point.timestamp - min_time).num_seconds() as f64;
+                        let prev_time_offset =
+                            (prev_point.timestamp - min_time).num_seconds() as f64;
                         let prev_x =
                             ((prev_time_offset / time_range) * (chart_width - 1) as f64) as usize;
                         let prev_x = prev_x.min(chart_width - 1);
@@ -266,11 +267,7 @@ impl LineChart {
         }
 
         // X-axis
-        output.push_str(&format!(
-            "{:>width$} └",
-            "",
-            width = self.y_label_width
-        ));
+        output.push_str(&format!("{:>width$} └", "", width = self.y_label_width));
         output.push_str(&"─".repeat(chart_width));
         output.push('\n');
 
@@ -627,7 +624,8 @@ impl StatsPanel {
     }
 
     pub fn add(&mut self, label: &str, value: &str) {
-        self.metrics.push((label.to_string(), value.to_string(), None));
+        self.metrics
+            .push((label.to_string(), value.to_string(), None));
     }
 
     pub fn add_with_trend(&mut self, label: &str, value: &str, trend: &str) {
@@ -863,7 +861,10 @@ impl ActivityHeatmap {
 
         // Month headers
         output.push_str("      ");
-        let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan"];
+        let months = [
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+            "Jan",
+        ];
         let weeks_per_month = self.weeks / 12;
         for month in &months[..13] {
             output.push_str(month);
@@ -1013,11 +1014,20 @@ impl FunFact {
         }
 
         let fact = if multiplier >= 100.0 {
-            format!("You've used ~{}x more tokens than {}", multiplier as u64, best_match.0)
+            format!(
+                "You've used ~{}x more tokens than {}",
+                multiplier as u64, best_match.0
+            )
         } else if multiplier >= 10.0 {
-            format!("You've used ~{:.0}x more tokens than {}", multiplier, best_match.0)
+            format!(
+                "You've used ~{:.0}x more tokens than {}",
+                multiplier, best_match.0
+            )
         } else if multiplier >= 1.0 {
-            format!("You've used ~{:.1}x the tokens of {}", multiplier, best_match.0)
+            format!(
+                "You've used ~{:.1}x the tokens of {}",
+                multiplier, best_match.0
+            )
         } else {
             format!("You've used {} tokens (keep going!)", format_tokens(tokens))
         };
@@ -1263,11 +1273,7 @@ impl ProgressBar {
         } else {
             format!(
                 "  {} {} {} {}/{}\n",
-                status,
-                self.label,
-                colored_bar,
-                self.current as u64,
-                self.target as u64
+                status, self.label, colored_bar, self.current as u64, self.target as u64
             )
         }
     }
@@ -1375,8 +1381,19 @@ impl CalendarView {
         let mut output = String::new();
 
         let month_names = [
-            "", "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December",
+            "",
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
         ];
 
         output.push_str(&format!(
@@ -1699,7 +1716,8 @@ impl Gauge {
         let pct = ((self.value - self.min) / (self.max - self.min)).clamp(0.0, 1.0);
 
         // Determine color based on thresholds
-        let color = self.thresholds
+        let color = self
+            .thresholds
             .iter()
             .find(|(t, _)| pct <= *t)
             .map(|(_, c)| *c)
@@ -1743,7 +1761,7 @@ impl Gauge {
 pub struct DonutChart {
     pub title: String,
     pub segments: Vec<(String, f64, String)>, // (label, value, color)
-    pub size: usize, // 1=small, 2=medium, 3=large
+    pub size: usize,                          // 1=small, 2=medium, 3=large
 }
 
 impl DonutChart {
@@ -1756,7 +1774,8 @@ impl DonutChart {
     }
 
     pub fn add(&mut self, label: &str, value: f64, color: &str) {
-        self.segments.push((label.to_string(), value, color.to_string()));
+        self.segments
+            .push((label.to_string(), value, color.to_string()));
     }
 
     pub fn render(&self) -> String {
@@ -1789,7 +1808,11 @@ impl DonutChart {
 
         // Legend with percentages
         for (label, value, color) in &self.segments {
-            let pct = if total > 0.0 { value / total * 100.0 } else { 0.0 };
+            let pct = if total > 0.0 {
+                value / total * 100.0
+            } else {
+                0.0
+            };
             let bullet = colorize_bullet(color);
             output.push_str(&format!(
                 "  {} {} ({:.1}%) - {}\n",
@@ -1819,11 +1842,7 @@ impl BulletChart {
             label: label.to_string(),
             value,
             target,
-            ranges: vec![
-                (0.33, "red"),
-                (0.66, "yellow"),
-                (1.0, "green"),
-            ],
+            ranges: vec![(0.33, "red"), (0.66, "yellow"), (1.0, "green")],
             width: 40,
         }
     }
@@ -1841,7 +1860,8 @@ impl BulletChart {
         // Draw background ranges
         for i in 0..self.width {
             let pos_pct = i as f64 / self.width as f64;
-            let range_color = self.ranges
+            let range_color = self
+                .ranges
                 .iter()
                 .find(|(t, _)| pos_pct <= *t)
                 .map(|(_, c)| *c)
@@ -2087,7 +2107,8 @@ impl WaterfallChart {
             return output;
         }
 
-        let max_abs = self.items
+        let max_abs = self
+            .items
             .iter()
             .map(|(_, v, _)| v.abs())
             .fold(0.0f64, f64::max);
@@ -2224,7 +2245,8 @@ impl MatrixHeatmap {
             return output;
         }
 
-        let max_val = self.data
+        let max_val = self
+            .data
             .iter()
             .flat_map(|row| row.iter())
             .cloned()
@@ -2241,8 +2263,16 @@ impl MatrixHeatmap {
 
         // Data rows
         for (row_idx, row) in self.data.iter().enumerate() {
-            let row_label = self.row_labels.get(row_idx).map(|s| s.as_str()).unwrap_or("");
-            output.push_str(&format!("  {:>width$} ", row_label, width = row_label_width));
+            let row_label = self
+                .row_labels
+                .get(row_idx)
+                .map(|s| s.as_str())
+                .unwrap_or("");
+            output.push_str(&format!(
+                "  {:>width$} ",
+                row_label,
+                width = row_label_width
+            ));
 
             for val in row {
                 let intensity = if max_val > 0.0 { val / max_val } else { 0.0 };
@@ -2302,7 +2332,8 @@ impl GanttChart {
     }
 
     pub fn add(&mut self, name: &str, start: u32, duration: u32, color: &str) {
-        self.tasks.push((name.to_string(), start, duration, color.to_string()));
+        self.tasks
+            .push((name.to_string(), start, duration, color.to_string()));
     }
 
     pub fn render(&self) -> String {
@@ -2314,7 +2345,12 @@ impl GanttChart {
             return output;
         }
 
-        let max_name_len = self.tasks.iter().map(|(n, _, _, _)| n.len()).max().unwrap_or(10);
+        let max_name_len = self
+            .tasks
+            .iter()
+            .map(|(n, _, _, _)| n.len())
+            .max()
+            .unwrap_or(10);
         let chart_width = 40;
         let scale = chart_width as f64 / self.total_units as f64;
 
@@ -2368,7 +2404,8 @@ impl MiniDashboard {
     }
 
     pub fn add_metric(&mut self, label: &str, value: &str, change: Option<f64>) {
-        self.metrics.push((label.to_string(), value.to_string(), change));
+        self.metrics
+            .push((label.to_string(), value.to_string(), change));
     }
 
     pub fn add_sparkline(&mut self, label: &str, data: Vec<f64>) {
@@ -2495,7 +2532,9 @@ impl AsciiBanner {
             ('5', ["█████", "█    ", "████ ", "    █", "████ "]),
             ('!', ["  █  ", "  █  ", "  █  ", "     ", "  █  "]),
             (' ', ["     ", "     ", "     ", "     ", "     "]),
-        ].into_iter().collect();
+        ]
+        .into_iter()
+        .collect();
 
         for row in 0..5 {
             output.push_str("  ");
@@ -2552,23 +2591,39 @@ impl MetricCard {
         let width = 24;
 
         output.push_str(&format!("  ┌{}┐\n", "─".repeat(width)));
-        output.push_str(&format!("  │ {:width$}│\n", self.label.dimmed(), width = width - 1));
+        output.push_str(&format!(
+            "  │ {:width$}│\n",
+            self.label.dimmed(),
+            width = width - 1
+        ));
 
         let value_str = colorize_text(&self.value, &self.color).bold().to_string();
-        let trend_str = self.trend.map(|t| {
-            if t > 0.0 {
-                format!(" {}", format!("↑{:.0}%", t).green())
-            } else if t < 0.0 {
-                format!(" {}", format!("↓{:.0}%", t.abs()).red())
-            } else {
-                String::new()
-            }
-        }).unwrap_or_default();
+        let trend_str = self
+            .trend
+            .map(|t| {
+                if t > 0.0 {
+                    format!(" {}", format!("↑{:.0}%", t).green())
+                } else if t < 0.0 {
+                    format!(" {}", format!("↓{:.0}%", t.abs()).red())
+                } else {
+                    String::new()
+                }
+            })
+            .unwrap_or_default();
 
-        output.push_str(&format!("  │ {}{:>width$}│\n", value_str, trend_str, width = width - self.value.len() - trend_str.len() - 1));
+        output.push_str(&format!(
+            "  │ {}{:>width$}│\n",
+            value_str,
+            trend_str,
+            width = width - self.value.len() - trend_str.len() - 1
+        ));
 
         if let Some(ref sub) = self.subtitle {
-            output.push_str(&format!("  │ {:width$}│\n", sub.dimmed(), width = width - 1));
+            output.push_str(&format!(
+                "  │ {:width$}│\n",
+                sub.dimmed(),
+                width = width - 1
+            ));
         }
 
         output.push_str(&format!("  └{}┘\n", "─".repeat(width)));
@@ -2585,10 +2640,10 @@ impl MetricCard {
 /// Shows frustration vs flow state based on retry counts, error frequency, etc.
 pub struct MoodRing {
     pub title: String,
-    pub frustration_score: f64,  // 0-100
-    pub flow_score: f64,         // 0-100
-    pub energy_score: f64,       // 0-100
-    pub focus_score: f64,        // 0-100
+    pub frustration_score: f64, // 0-100
+    pub flow_score: f64,        // 0-100
+    pub energy_score: f64,      // 0-100
+    pub focus_score: f64,       // 0-100
 }
 
 impl MoodRing {
@@ -2621,7 +2676,10 @@ impl MoodRing {
             (self.frustration_score, "Frustration", "red", "Struggling"),
         ];
 
-        let dominant = moods.iter().max_by(|a, b| a.0.partial_cmp(&b.0).unwrap()).unwrap();
+        let dominant = moods
+            .iter()
+            .max_by(|a, b| a.0.partial_cmp(&b.0).unwrap())
+            .unwrap();
 
         // ASCII mood ring
         let ring_color = match dominant.2 {
@@ -2635,12 +2693,21 @@ impl MoodRing {
         // Draw concentric ring visualization
         output.push_str("         ╭─────────────╮\n");
         output.push_str("       ╭─┘             └─╮\n");
-        output.push_str(&format!("      │    {}  {}      │\n", ring_color, ring_color));
+        output.push_str(&format!(
+            "      │    {}  {}      │\n",
+            ring_color, ring_color
+        ));
         output.push_str(&format!("     │                   │\n"));
         output.push_str(&format!("     │   {:^13}   │\n", dominant.1.bold()));
-        output.push_str(&format!("     │   {:^13}   │\n", format!("{:.0}%", dominant.0)));
+        output.push_str(&format!(
+            "     │   {:^13}   │\n",
+            format!("{:.0}%", dominant.0)
+        ));
         output.push_str(&format!("     │                   │\n"));
-        output.push_str(&format!("      │    {}  {}      │\n", ring_color, ring_color));
+        output.push_str(&format!(
+            "      │    {}  {}      │\n",
+            ring_color, ring_color
+        ));
         output.push_str("       ╰─╮             ╭─╯\n");
         output.push_str("         ╰─────────────╯\n\n");
 
@@ -2648,22 +2715,42 @@ impl MoodRing {
         output.push_str(&format!("  {} ", "Flow".green()));
         let flow_bar = "█".repeat((self.flow_score / 5.0) as usize);
         let flow_empty = "░".repeat(20 - (self.flow_score / 5.0) as usize);
-        output.push_str(&format!("{}{} {:.0}%\n", flow_bar.green(), flow_empty, self.flow_score));
+        output.push_str(&format!(
+            "{}{} {:.0}%\n",
+            flow_bar.green(),
+            flow_empty,
+            self.flow_score
+        ));
 
         output.push_str(&format!("  {} ", "Focus".cyan()));
         let focus_bar = "█".repeat((self.focus_score / 5.0) as usize);
         let focus_empty = "░".repeat(20 - (self.focus_score / 5.0) as usize);
-        output.push_str(&format!("{}{} {:.0}%\n", focus_bar.cyan(), focus_empty, self.focus_score));
+        output.push_str(&format!(
+            "{}{} {:.0}%\n",
+            focus_bar.cyan(),
+            focus_empty,
+            self.focus_score
+        ));
 
         output.push_str(&format!("  {} ", "Energy".yellow()));
         let energy_bar = "█".repeat((self.energy_score / 5.0) as usize);
         let energy_empty = "░".repeat(20 - (self.energy_score / 5.0) as usize);
-        output.push_str(&format!("{}{} {:.0}%\n", energy_bar.yellow(), energy_empty, self.energy_score));
+        output.push_str(&format!(
+            "{}{} {:.0}%\n",
+            energy_bar.yellow(),
+            energy_empty,
+            self.energy_score
+        ));
 
         output.push_str(&format!("  {} ", "Stress".red()));
         let frust_bar = "█".repeat((self.frustration_score / 5.0) as usize);
         let frust_empty = "░".repeat(20 - (self.frustration_score / 5.0) as usize);
-        output.push_str(&format!("{}{} {:.0}%\n", frust_bar.red(), frust_empty, self.frustration_score));
+        output.push_str(&format!(
+            "{}{} {:.0}%\n",
+            frust_bar.red(),
+            frust_empty,
+            self.frustration_score
+        ));
 
         output.push_str(&format!("\n  💭 {}\n", dominant.3));
 
@@ -2690,7 +2777,8 @@ impl CodePulse {
 
     pub fn set_data(&mut self, data: Vec<f64>) {
         // Calculate heart rate from peaks
-        let peaks = data.windows(3)
+        let peaks = data
+            .windows(3)
             .filter(|w| w[1] > w[0] && w[1] > w[2])
             .count();
         self.heart_rate = (peaks as f64 * 10.0) as u32;
@@ -2732,9 +2820,19 @@ impl CodePulse {
 
                 // Create ECG spike pattern
                 let char = if (normalized - row_pos).abs() < 0.1 {
-                    if normalized > 0.7 { "╱" } else if normalized > 0.3 { "─" } else { "╲" }
+                    if normalized > 0.7 {
+                        "╱"
+                    } else if normalized > 0.3 {
+                        "─"
+                    } else {
+                        "╲"
+                    }
                 } else if val >= threshold {
-                    if row == height - 1 { "▄" } else { " " }
+                    if row == height - 1 {
+                        "▄"
+                    } else {
+                        " "
+                    }
                 } else {
                     " "
                 };
@@ -2795,7 +2893,8 @@ impl TreeMap {
     }
 
     pub fn add(&mut self, name: &str, value: f64, color: &str) {
-        self.items.push((name.to_string(), value, color.to_string()));
+        self.items
+            .push((name.to_string(), value, color.to_string()));
     }
 
     pub fn render(&self) -> String {
@@ -2826,7 +2925,9 @@ impl TreeMap {
 
         for (name, value, color) in &sorted {
             let cells = ((value / total) * total_cells as f64) as usize;
-            if cells == 0 { continue; }
+            if cells == 0 {
+                continue;
+            }
 
             let (rect_w, rect_h) = if horizontal {
                 let w = remaining_width;
@@ -2872,7 +2973,13 @@ impl TreeMap {
         for (name, value, color) in &sorted {
             let pct = value / total * 100.0;
             let marker = colorize_text("██", color);
-            output.push_str(&format!("  {} {} ({:.1}%) - {}\n", marker, name, pct, format_number(*value)));
+            output.push_str(&format!(
+                "  {} {} ({:.1}%) - {}\n",
+                marker,
+                name,
+                pct,
+                format_number(*value)
+            ));
         }
 
         output
@@ -2917,13 +3024,16 @@ impl SankeyFlow {
         targets.dedup();
 
         let max_flow: f64 = self.flows.iter().map(|(_, _, a)| *a).fold(0.0, f64::max);
-        let max_name = sources.iter().chain(targets.iter()).map(|s| s.len()).max().unwrap_or(10);
+        let max_name = sources
+            .iter()
+            .chain(targets.iter())
+            .map(|s| s.len())
+            .max()
+            .unwrap_or(10);
 
         // Draw flows
         for source in &sources {
-            let source_flows: Vec<_> = self.flows.iter()
-                .filter(|(s, _, _)| s == *source)
-                .collect();
+            let source_flows: Vec<_> = self.flows.iter().filter(|(s, _, _)| s == *source).collect();
 
             let total: f64 = source_flows.iter().map(|(_, _, a)| *a).sum();
             let bar_width = ((total / max_flow) * 20.0) as usize;
@@ -2935,7 +3045,8 @@ impl SankeyFlow {
             for (i, (_, target, amount)) in source_flows.iter().enumerate() {
                 let flow_width = ((*amount / max_flow) * 15.0) as usize;
                 let flow_char = if i == 0 { "┬" } else { "├" };
-                output.push_str(&format!("{}{}─▶ {} ({})\n",
+                output.push_str(&format!(
+                    "{}{}─▶ {} ({})\n",
                     flow_char,
                     "─".repeat(flow_width),
                     target.green(),
@@ -2994,7 +3105,9 @@ impl AsciiWordCloud {
         for (i, (word, freq)) in sorted.iter().take(30).enumerate() {
             let scale = (*freq as f64 / max_freq).sqrt();
             let styled_word = if scale > 0.8 {
-                colorize_text(&word.to_uppercase(), colors[i % colors.len()]).bold().to_string()
+                colorize_text(&word.to_uppercase(), colors[i % colors.len()])
+                    .bold()
+                    .to_string()
             } else if scale > 0.5 {
                 colorize_text(word, colors[i % colors.len()]).to_string()
             } else {
@@ -3063,7 +3176,9 @@ impl BubbleMatrix {
             return output;
         }
 
-        let max_val = self.values.iter()
+        let max_val = self
+            .values
+            .iter()
             .flat_map(|row| row.iter())
             .cloned()
             .fold(0.0_f64, f64::max)
@@ -3083,7 +3198,11 @@ impl BubbleMatrix {
         for (row_idx, row_label) in self.row_labels.iter().enumerate() {
             output.push_str(&format!("{:>width$}  ", row_label, width = max_row_label));
             for col_idx in 0..self.col_labels.len() {
-                let val = self.values.get(row_idx).and_then(|r| r.get(col_idx)).unwrap_or(&0.0);
+                let val = self
+                    .values
+                    .get(row_idx)
+                    .and_then(|r| r.get(col_idx))
+                    .unwrap_or(&0.0);
                 let normalized = val / max_val;
                 let bubble_idx = ((normalized * 5.0) as usize).min(5);
                 let bubble = bubbles[bubble_idx];
@@ -3105,7 +3224,11 @@ impl BubbleMatrix {
         }
 
         // Legend
-        output.push_str(&format!("\n  Size: {} min  {} max\n", "·".dimmed(), "◉".red()));
+        output.push_str(&format!(
+            "\n  Size: {} min  {} max\n",
+            "·".dimmed(),
+            "◉".red()
+        ));
 
         output
     }
@@ -3127,7 +3250,8 @@ impl PolarArea {
     }
 
     pub fn add_segment(&mut self, label: &str, value: f64, color: &str) {
-        self.segments.push((label.to_string(), value, color.to_string()));
+        self.segments
+            .push((label.to_string(), value, color.to_string()));
     }
 
     pub fn render(&self) -> String {
@@ -3139,7 +3263,12 @@ impl PolarArea {
             return output;
         }
 
-        let max_val = self.segments.iter().map(|(_, v, _)| *v).fold(0.0_f64, f64::max).max(1.0);
+        let max_val = self
+            .segments
+            .iter()
+            .map(|(_, v, _)| *v)
+            .fold(0.0_f64, f64::max)
+            .max(1.0);
         let radius = 8;
 
         // ASCII polar plot with concentric circles
@@ -3253,8 +3382,16 @@ impl TimelineStory {
                 _ => "📌",
             };
 
-            let connector = if i == self.events.len() - 1 { "└" } else { "├" };
-            let line = if i == self.events.len() - 1 { " " } else { "│" };
+            let connector = if i == self.events.len() - 1 {
+                "└"
+            } else {
+                "├"
+            };
+            let line = if i == self.events.len() - 1 {
+                " "
+            } else {
+                "│"
+            };
 
             output.push_str(&format!("  {} {} {}\n", date.dimmed(), icon, title.bold()));
             output.push_str(&format!("  {}──┤\n", connector));
@@ -3267,7 +3404,9 @@ impl TimelineStory {
                     output.push_str(&format!("  {}   {}\n", line, current_line));
                     current_line = word.to_string();
                 } else {
-                    if !current_line.is_empty() { current_line.push(' '); }
+                    if !current_line.is_empty() {
+                        current_line.push(' ');
+                    }
                     current_line.push_str(word);
                 }
             }
@@ -3310,7 +3449,9 @@ impl HexGrid {
         let mut output = String::new();
         output.push_str(&format!("  {}\n\n", self.title.bold()));
 
-        let max_val = self.data.iter()
+        let max_val = self
+            .data
+            .iter()
             .flat_map(|row| row.iter())
             .cloned()
             .fold(0.0_f64, f64::max)
@@ -3328,7 +3469,11 @@ impl HexGrid {
 
             for &val in row {
                 let intensity = val / max_val;
-                let hex = if intensity > 0.1 { hex_chars[1] } else { hex_chars[0] };
+                let hex = if intensity > 0.1 {
+                    hex_chars[1]
+                } else {
+                    hex_chars[0]
+                };
 
                 let colored = if intensity > 0.8 {
                     hex.red()
@@ -3348,7 +3493,11 @@ impl HexGrid {
             output.push('\n');
         }
 
-        output.push_str(&format!("\n  Intensity: {} low  {} high\n", "⬡".dimmed(), "⬢".red()));
+        output.push_str(&format!(
+            "\n  Intensity: {} low  {} high\n",
+            "⬡".dimmed(),
+            "⬢".red()
+        ));
 
         output
     }
@@ -3370,7 +3519,8 @@ impl FlowState {
     }
 
     pub fn add_period(&mut self, time_label: &str, duration_mins: f64, was_flow: bool) {
-        self.periods.push((time_label.to_string(), duration_mins, was_flow));
+        self.periods
+            .push((time_label.to_string(), duration_mins, was_flow));
     }
 
     pub fn render(&self) -> String {
@@ -3383,7 +3533,9 @@ impl FlowState {
         }
 
         let total_time: f64 = self.periods.iter().map(|(_, d, _)| d).sum();
-        let flow_time: f64 = self.periods.iter()
+        let flow_time: f64 = self
+            .periods
+            .iter()
             .filter(|(_, _, f)| *f)
             .map(|(_, d, _)| d)
             .sum();
@@ -3415,19 +3567,31 @@ impl FlowState {
             "Fragmented - consider time blocking".red()
         };
 
-        output.push_str(&format!("  {} Flow time:    {:.0} mins ({:.1}%)\n", "█".green(), flow_time, flow_pct));
-        output.push_str(&format!("  {} Interrupted:  {:.0} mins ({:.1}%)\n", "░".red(), total_time - flow_time, 100.0 - flow_pct));
+        output.push_str(&format!(
+            "  {} Flow time:    {:.0} mins ({:.1}%)\n",
+            "█".green(),
+            flow_time,
+            flow_pct
+        ));
+        output.push_str(&format!(
+            "  {} Interrupted:  {:.0} mins ({:.1}%)\n",
+            "░".red(),
+            total_time - flow_time,
+            100.0 - flow_pct
+        ));
         output.push_str(&format!("\n  🎯 {}\n", flow_score));
 
         // Flow periods breakdown
         output.push_str("\n  Flow Sessions:\n");
-        let flow_sessions: Vec<_> = self.periods.iter()
-            .filter(|(_, _, f)| *f)
-            .collect();
+        let flow_sessions: Vec<_> = self.periods.iter().filter(|(_, _, f)| *f).collect();
 
         let mut longest = 0.0_f64;
         for (time, duration, _) in flow_sessions.iter().take(5) {
-            output.push_str(&format!("    {} - {:.0} mins of focus\n", time.cyan(), duration));
+            output.push_str(&format!(
+                "    {} - {:.0} mins of focus\n",
+                time.cyan(),
+                duration
+            ));
             longest = longest.max(*duration);
         }
 
@@ -3459,7 +3623,12 @@ impl AchievementBadges {
     }
 
     pub fn add_badge(&mut self, name: &str, icon: &str, unlocked: bool, progress: f64) {
-        self.badges.push((name.to_string(), icon.to_string(), unlocked, progress.clamp(0.0, 100.0)));
+        self.badges.push((
+            name.to_string(),
+            icon.to_string(),
+            unlocked,
+            progress.clamp(0.0, 100.0),
+        ));
     }
 
     pub fn render(&self) -> String {
@@ -3467,19 +3636,26 @@ impl AchievementBadges {
         output.push_str(&format!("  {}\n\n", self.title.bold()));
 
         let unlocked_count = self.badges.iter().filter(|(_, _, u, _)| *u).count();
-        output.push_str(&format!("  🏆 {} / {} Unlocked\n\n", unlocked_count, self.badges.len()));
+        output.push_str(&format!(
+            "  🏆 {} / {} Unlocked\n\n",
+            unlocked_count,
+            self.badges.len()
+        ));
 
         for (name, icon, unlocked, progress) in &self.badges {
             if *unlocked {
-                output.push_str(&format!("  {} {} {}\n", icon, name.green().bold(), "✓".green()));
+                output.push_str(&format!(
+                    "  {} {} {}\n",
+                    icon,
+                    name.green().bold(),
+                    "✓".green()
+                ));
             } else {
                 let bar_width = 10;
                 let filled = (progress / 100.0 * bar_width as f64) as usize;
-                let bar = format!("{}{}",
-                    "█".repeat(filled),
-                    "░".repeat(bar_width - filled)
-                );
-                output.push_str(&format!("  {} {} {} {:.0}%\n",
+                let bar = format!("{}{}", "█".repeat(filled), "░".repeat(bar_width - filled));
+                output.push_str(&format!(
+                    "  {} {} {} {:.0}%\n",
                     icon.dimmed(),
                     name.dimmed(),
                     bar.dimmed(),
@@ -3510,7 +3686,7 @@ impl SkillTree {
     pub fn add_branch(&mut self, name: &str, skills: Vec<(&str, u8)>) {
         self.branches.push((
             name.to_string(),
-            skills.iter().map(|(s, l)| (s.to_string(), *l)).collect()
+            skills.iter().map(|(s, l)| (s.to_string(), *l)).collect(),
         ));
     }
 
@@ -3521,7 +3697,10 @@ impl SkillTree {
         let level_chars = ["○", "◔", "◑", "◕", "●", "★"];
 
         for (branch_name, skills) in &self.branches {
-            output.push_str(&format!("  ┌─ {} ─────────────────────\n", branch_name.cyan().bold()));
+            output.push_str(&format!(
+                "  ┌─ {} ─────────────────────\n",
+                branch_name.cyan().bold()
+            ));
 
             for (i, (skill, level)) in skills.iter().enumerate() {
                 let connector = if i == skills.len() - 1 { "└" } else { "├" };
@@ -3537,17 +3716,16 @@ impl SkillTree {
                     _ => level_char.dimmed().to_string(),
                 };
 
-                output.push_str(&format!("  {}── {} {} (Lv.{})\n",
-                    connector,
-                    colored_char,
-                    skill,
-                    level
+                output.push_str(&format!(
+                    "  {}── {} {} (Lv.{})\n",
+                    connector, colored_char, skill, level
                 ));
             }
             output.push('\n');
         }
 
-        output.push_str(&format!("  Legend: {} None  {} Beginner  {} Intermediate  {} Advanced  {} Expert  {} Master\n",
+        output.push_str(&format!(
+            "  Legend: {} None  {} Beginner  {} Intermediate  {} Advanced  {} Expert  {} Master\n",
             level_chars[0].dimmed(),
             level_chars[1].dimmed(),
             level_chars[2].blue(),
@@ -3576,7 +3754,8 @@ impl CommitGraph {
     }
 
     pub fn add_commit(&mut self, date: &str, message: &str, additions: u32) {
-        self.commits.push((date.to_string(), message.to_string(), additions));
+        self.commits
+            .push((date.to_string(), message.to_string(), additions));
     }
 
     pub fn render(&self) -> String {
@@ -3612,7 +3791,8 @@ impl CommitGraph {
             let branch = if is_last { "└" } else { "├" };
             let line = if is_last { " " } else { "│" };
 
-            output.push_str(&format!("  {} {} {} +{}\n",
+            output.push_str(&format!(
+                "  {} {} {} +{}\n",
                 branch,
                 colored_node,
                 date.dimmed(),
@@ -3676,7 +3856,8 @@ impl ProductivityScore {
         // Level display
         let level_stars = "★".repeat((self.level as usize).min(5));
         let empty_stars = "☆".repeat(5 - (self.level as usize).min(5));
-        output.push_str(&format!("  Level {} {}{}\n\n",
+        output.push_str(&format!(
+            "  Level {} {}{}\n\n",
             self.level.to_string().yellow().bold(),
             level_stars.yellow(),
             empty_stars.dimmed()
@@ -3685,18 +3866,23 @@ impl ProductivityScore {
         // Score display
         output.push_str(&format!("  ┌─────────────────────────────────┐\n"));
         output.push_str(&format!("  │  PRODUCTIVITY SCORE             │\n"));
-        output.push_str(&format!("  │  {:^27}  │\n", format!("{}", self.total_score).green().bold()));
+        output.push_str(&format!(
+            "  │  {:^27}  │\n",
+            format!("{}", self.total_score).green().bold()
+        ));
         output.push_str(&format!("  └─────────────────────────────────┘\n\n"));
 
         // XP bar
         let xp_pct = (self.xp_current as f64 / self.xp_next_level as f64 * 100.0).min(100.0);
         let bar_width = 25;
         let filled = (xp_pct / 100.0 * bar_width as f64) as usize;
-        output.push_str(&format!("  XP: {}/{}\n",
+        output.push_str(&format!(
+            "  XP: {}/{}\n",
             self.xp_current.to_string().cyan(),
             self.xp_next_level
         ));
-        output.push_str(&format!("  [{}{}] {:.0}%\n\n",
+        output.push_str(&format!(
+            "  [{}{}] {:.0}%\n\n",
             "█".repeat(filled).cyan(),
             "░".repeat(bar_width - filled),
             xp_pct
@@ -3725,9 +3911,9 @@ impl ProductivityScore {
 /// Shows current energy/focus level with depletion tracking
 pub struct EnergyMeter {
     pub title: String,
-    pub current_energy: f64,  // 0-100
+    pub current_energy: f64, // 0-100
     pub max_energy: f64,
-    pub drain_rate: f64,      // per hour
+    pub drain_rate: f64, // per hour
     pub recharge_events: Vec<(String, f64)>,
 }
 
@@ -3773,7 +3959,8 @@ impl EnergyMeter {
         };
 
         output.push_str("  ┌──────────────────────┬┐\n");
-        output.push_str(&format!("  │{}{}│█\n",
+        output.push_str(&format!(
+            "  │{}{}│█\n",
             colorize_text(&fill_char.repeat(filled), color),
             " ".repeat(battery_width - filled)
         ));
@@ -3788,7 +3975,10 @@ impl EnergyMeter {
             format!("{:.0}%", pct).red()
         };
 
-        output.push_str(&format!("  Energy: {} ({:.0}/{:.0})\n", energy_display, self.current_energy, self.max_energy));
+        output.push_str(&format!(
+            "  Energy: {} ({:.0}/{:.0})\n",
+            energy_display, self.current_energy, self.max_energy
+        ));
         output.push_str(&format!("  Drain rate: {:.1}/hour\n", self.drain_rate));
 
         let hours_left = if self.drain_rate > 0.0 {
@@ -3842,7 +4032,8 @@ impl LearningCurve {
     }
 
     pub fn add_point(&mut self, date: &str, proficiency: f64) {
-        self.data_points.push((date.to_string(), proficiency.clamp(0.0, 100.0)));
+        self.data_points
+            .push((date.to_string(), proficiency.clamp(0.0, 100.0)));
     }
 
     pub fn render(&self) -> String {
@@ -3860,10 +4051,12 @@ impl LearningCurve {
 
         // Resample if needed
         let data: Vec<f64> = if self.data_points.len() > width {
-            (0..width).map(|i| {
-                let idx = i * self.data_points.len() / width;
-                self.data_points[idx].1
-            }).collect()
+            (0..width)
+                .map(|i| {
+                    let idx = i * self.data_points.len() / width;
+                    self.data_points[idx].1
+                })
+                .collect()
         } else {
             self.data_points.iter().map(|(_, v)| *v).collect()
         };
@@ -3911,11 +4104,20 @@ impl LearningCurve {
         let last = self.data_points.last().map(|(_, v)| *v).unwrap_or(0.0);
         let improvement = last - first;
 
-        output.push_str(&format!("\n  Start: {:.0}%  →  Current: {:.0}%\n", first, last));
+        output.push_str(&format!(
+            "\n  Start: {:.0}%  →  Current: {:.0}%\n",
+            first, last
+        ));
         if improvement > 0.0 {
-            output.push_str(&format!("  📈 Improvement: {}\n", format!("+{:.0}%", improvement).green()));
+            output.push_str(&format!(
+                "  📈 Improvement: {}\n",
+                format!("+{:.0}%", improvement).green()
+            ));
         } else if improvement < 0.0 {
-            output.push_str(&format!("  📉 Change: {}\n", format!("{:.0}%", improvement).red()));
+            output.push_str(&format!(
+                "  📉 Change: {}\n",
+                format!("{:.0}%", improvement).red()
+            ));
         }
 
         output
@@ -3938,7 +4140,8 @@ impl SessionStack {
     }
 
     pub fn add_session(&mut self, project: &str, hours: f64, status: &str) {
-        self.sessions.push((project.to_string(), hours, status.to_string()));
+        self.sessions
+            .push((project.to_string(), hours, status.to_string()));
     }
 
     pub fn render(&self) -> String {
@@ -3950,7 +4153,12 @@ impl SessionStack {
             return output;
         }
 
-        let max_hours = self.sessions.iter().map(|(_, h, _)| *h).fold(0.0_f64, f64::max).max(1.0);
+        let max_hours = self
+            .sessions
+            .iter()
+            .map(|(_, h, _)| *h)
+            .fold(0.0_f64, f64::max)
+            .max(1.0);
         let total_hours: f64 = self.sessions.iter().map(|(_, h, _)| *h).sum();
 
         // Draw stacked blocks
@@ -3969,19 +4177,25 @@ impl SessionStack {
             let bar = "█".repeat(block_width.max(1));
             let padding = width - 4 - block_width.max(1);
 
-            output.push_str(&format!("  │ {}{}{} │\n",
+            output.push_str(&format!(
+                "  │ {}{}{} │\n",
                 bar.cyan(),
                 " ".repeat(padding),
                 status_icon
             ));
-            output.push_str(&format!("  │ {:width$} │\n",
+            output.push_str(&format!(
+                "  │ {:width$} │\n",
                 format!("{} ({:.1}h)", project, hours),
                 width = width - 4
             ));
         }
 
         output.push_str(&format!("  └{}┘\n", "─".repeat(width)));
-        output.push_str(&format!("\n  Total: {:.1}h across {} sessions\n", total_hours, self.sessions.len()));
+        output.push_str(&format!(
+            "\n  Total: {:.1}h across {} sessions\n",
+            total_hours,
+            self.sessions.len()
+        ));
 
         output
     }
@@ -3992,7 +4206,7 @@ impl SessionStack {
 pub struct MilestoneRoad {
     pub title: String,
     pub milestones: Vec<(String, bool, Option<String>)>, // (name, reached, date)
-    pub current_progress: f64, // 0-100 between milestones
+    pub current_progress: f64,                           // 0-100 between milestones
 }
 
 impl MilestoneRoad {
@@ -4005,7 +4219,8 @@ impl MilestoneRoad {
     }
 
     pub fn add_milestone(&mut self, name: &str, reached: bool, date: Option<&str>) {
-        self.milestones.push((name.to_string(), reached, date.map(|s| s.to_string())));
+        self.milestones
+            .push((name.to_string(), reached, date.map(|s| s.to_string())));
     }
 
     pub fn set_progress(&mut self, progress: f64) {
@@ -4022,10 +4237,18 @@ impl MilestoneRoad {
         }
 
         let reached_count = self.milestones.iter().filter(|(_, r, _)| *r).count();
-        output.push_str(&format!("  Progress: {} / {} milestones\n\n", reached_count, self.milestones.len()));
+        output.push_str(&format!(
+            "  Progress: {} / {} milestones\n\n",
+            reached_count,
+            self.milestones.len()
+        ));
 
         // Find current position
-        let current_idx = self.milestones.iter().position(|(_, r, _)| !*r).unwrap_or(self.milestones.len());
+        let current_idx = self
+            .milestones
+            .iter()
+            .position(|(_, r, _)| !*r)
+            .unwrap_or(self.milestones.len());
 
         for (i, (name, reached, date)) in self.milestones.iter().enumerate() {
             let is_current = i == current_idx;
@@ -4059,7 +4282,10 @@ impl MilestoneRoad {
                 name.dimmed().to_string()
             };
 
-            let date_str = date.as_ref().map(|d| format!(" ({})", d.dimmed())).unwrap_or_default();
+            let date_str = date
+                .as_ref()
+                .map(|d| format!(" ({})", d.dimmed()))
+                .unwrap_or_default();
 
             output.push_str(&format!("  {} {}{}\n", marker, name_str, date_str));
 
@@ -4104,7 +4330,8 @@ impl ComparisonRadar {
     }
 
     pub fn add_item(&mut self, name: &str, values: Vec<f64>, color: &str) {
-        self.items.push((name.to_string(), values, color.to_string()));
+        self.items
+            .push((name.to_string(), values, color.to_string()));
     }
 
     pub fn render(&self) -> String {
@@ -4197,7 +4424,8 @@ impl StreakFlame {
                 } else {
                     "white"
                 };
-                output.push_str(&format!("  {}{}\n",
+                output.push_str(&format!(
+                    "  {}{}\n",
                     colorize_text(left, color),
                     colorize_text(right, color)
                 ));
@@ -4208,11 +4436,20 @@ impl StreakFlame {
 
         // Streak count
         let streak_display = if self.current_streak >= self.best_streak && self.current_streak > 0 {
-            format!("{} 🏆 NEW RECORD!", self.current_streak).yellow().bold().to_string()
+            format!("{} 🏆 NEW RECORD!", self.current_streak)
+                .yellow()
+                .bold()
+                .to_string()
         } else if self.current_streak > 20 {
-            format!("{} days", self.current_streak).red().bold().to_string()
+            format!("{} days", self.current_streak)
+                .red()
+                .bold()
+                .to_string()
         } else if self.current_streak > 7 {
-            format!("{} days", self.current_streak).yellow().bold().to_string()
+            format!("{} days", self.current_streak)
+                .yellow()
+                .bold()
+                .to_string()
         } else if self.current_streak > 0 {
             format!("{} days", self.current_streak).green().to_string()
         } else {

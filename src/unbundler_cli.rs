@@ -1,9 +1,9 @@
+use clap::{Parser, Subcommand};
+use regex::Regex;
 /// JavaScript Unbundler - Extract and analyze bundled JS from binaries
-use std::fs::{File, self};
+use std::fs::{self, File};
 use std::io::Write;
 use std::path::PathBuf;
-use regex::Regex;
-use clap::{Parser, Subcommand};
 
 mod sourcemap_unbundler;
 use sourcemap_unbundler::SourceMapExtractor;
@@ -116,7 +116,10 @@ struct JsExtractor {
 
 impl JsExtractor {
     fn new(binary_path: PathBuf, min_length: usize) -> Self {
-        Self { binary_path, min_length }
+        Self {
+            binary_path,
+            min_length,
+        }
     }
 
     /// Extract all strings from binary using `strings` command
@@ -155,7 +158,8 @@ impl JsExtractor {
     fn extract_javascript(&self) -> Result<Vec<String>, Box<dyn std::error::Error>> {
         let strings = self.extract_strings()?;
 
-        Ok(strings.into_iter()
+        Ok(strings
+            .into_iter()
             .filter(|s| self.is_javascript(s))
             .collect())
     }
@@ -180,7 +184,11 @@ impl JsExtractor {
     }
 
     /// Save extracted code to files
-    fn save_to_files(&self, code: Vec<String>, output_dir: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
+    fn save_to_files(
+        &self,
+        code: Vec<String>,
+        output_dir: &PathBuf,
+    ) -> Result<(), Box<dyn std::error::Error>> {
         fs::create_dir_all(output_dir)?;
 
         // Save all JavaScript code
@@ -191,7 +199,8 @@ impl JsExtractor {
 
         // Save individual functions/modules
         for (idx, line) in code.iter().enumerate() {
-            if line.len() > 1000 {  // Large chunks likely to be modules
+            if line.len() > 1000 {
+                // Large chunks likely to be modules
                 let mut file = File::create(output_dir.join(format!("module_{}.js", idx)))?;
                 writeln!(file, "{}", line)?;
             }
@@ -244,10 +253,7 @@ impl BundleAnalyzer {
 
         // Find source file references
         let file_re = Regex::new(r"[\w-]+\.(js|ts|jsx|tsx)").unwrap();
-        let source_files: Vec<&str> = file_re
-            .find_iter(&full_code)
-            .map(|m| m.as_str())
-            .collect();
+        let source_files: Vec<&str> = file_re.find_iter(&full_code).map(|m| m.as_str()).collect();
 
         if !source_files.is_empty() {
             println!("\nSource files referenced: {}", source_files.len());
@@ -323,7 +329,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Extract { binary, output, min_length } => {
+        Commands::Extract {
+            binary,
+            output,
+            min_length,
+        } => {
             println!("Extracting JavaScript from: {}", binary.display());
             let extractor = JsExtractor::new(binary, min_length);
             let js_code = extractor.extract_javascript()?;
@@ -339,7 +349,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             CodeBeautifier::beautify_file(input, output)?;
         }
 
-        Commands::SourceMaps { binary, report_only, output } => {
+        Commands::SourceMaps {
+            binary,
+            report_only,
+            output,
+        } => {
             let extractor = SourceMapExtractor::new(binary);
 
             if report_only {
@@ -351,7 +365,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
 
-        Commands::Deobfuscate { input, output, report } => {
+        Commands::Deobfuscate {
+            input,
+            output,
+            report,
+        } => {
             println!("Deobfuscating: {}", input.display());
             let mut deobfuscator = JSDeobfuscator::from_file(&input)?;
             let deobfuscated = deobfuscator.deobfuscate();
@@ -364,14 +382,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("[+] Saved deobfuscated code to: {}", output.display());
         }
 
-        Commands::RecoverStructure { binary, extracted_code, output, deobfuscate } => {
+        Commands::RecoverStructure {
+            binary,
+            extracted_code,
+            output,
+            deobfuscate,
+        } => {
             println!("Recovering project structure from source maps...");
             if deobfuscate {
                 println!("[*] Deobfuscation enabled - variables will be renamed using heuristics");
             }
             let code = fs::read_to_string(&extracted_code)?;
-            let recovery = StructureRecovery::new(binary, code)
-                .with_deobfuscation(deobfuscate);
+            let recovery = StructureRecovery::new(binary, code).with_deobfuscation(deobfuscate);
             recovery.recover_structure(&output)?;
         }
     }

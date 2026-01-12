@@ -4,7 +4,7 @@ use md5::{Digest, Md5};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs::{self, File};
-use std::io::{Read, BufReader};
+use std::io::{BufReader, Read};
 use std::path::{Path, PathBuf};
 
 use crate::models::LogLocation;
@@ -82,9 +82,7 @@ impl IndexMetadata {
 
     /// Finds a location by path
     pub fn find_location(&self, path: &Path) -> Option<&LocationMetadata> {
-        self.indexed_locations
-            .iter()
-            .find(|loc| loc.path == path)
+        self.indexed_locations.iter().find(|loc| loc.path == path)
     }
 
     /// Updates or adds a location
@@ -121,16 +119,14 @@ impl LocationMetadata {
     /// Creates metadata from a LogLocation
     pub fn from_log_location(location: &LogLocation) -> Result<Self> {
         let hash = compute_location_hash(&location.path)?;
-        let last_modified = fs::metadata(&location.path)?
-            .modified()?
-            .into();
+        let last_modified = fs::metadata(&location.path)?.modified()?.into();
 
         Ok(Self {
             path: location.path.clone(),
             hash,
             size_bytes: location.size_bytes,
             last_modified,
-            doc_count: 0,  // Will be updated during indexing
+            doc_count: 0, // Will be updated during indexing
         })
     }
 
@@ -207,8 +203,8 @@ pub fn detect_changes(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tempfile::tempdir;
     use std::io::Write;
+    use tempfile::tempdir;
 
     #[test]
     fn test_metadata_new() {

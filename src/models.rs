@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub enum AiTool {
     ClaudeCode,
+    OpenCode,
     Cline,
     Cursor,
     Kiro,
@@ -30,7 +31,16 @@ impl AiTool {
     pub fn from_path(path: &Path) -> Option<Self> {
         let path_str = path.to_string_lossy().to_lowercase();
 
-        if path_str.contains(".claude") {
+        // Check OpenCode first (XDG paths: ~/.local/share/opencode, ~/.config/opencode, etc.)
+        // Must check before .claude since some paths might overlap
+        // Match both /opencode/ and /opencode (end of path)
+        if path_str.contains("/opencode/")
+            || path_str.contains("\\opencode\\")
+            || path_str.ends_with("/opencode")
+            || path_str.ends_with("\\opencode")
+        {
+            Some(AiTool::OpenCode)
+        } else if path_str.contains(".claude") {
             Some(AiTool::ClaudeCode)
         } else if path_str.contains("cline") {
             Some(AiTool::Cline)
@@ -74,6 +84,7 @@ impl AiTool {
     pub fn name(&self) -> &str {
         match self {
             AiTool::ClaudeCode => "Claude Code",
+            AiTool::OpenCode => "OpenCode",
             AiTool::Cline => "Cline",
             AiTool::Cursor => "Cursor",
             AiTool::Kiro => "Kiro",

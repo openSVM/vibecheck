@@ -291,10 +291,7 @@ impl TrafficLog {
         }
 
         // Update average latency
-        let total_latency: u64 = entries
-            .iter()
-            .filter_map(|e| e.latency_ms)
-            .sum();
+        let total_latency: u64 = entries.iter().filter_map(|e| e.latency_ms).sum();
         let count = entries.iter().filter(|e| e.latency_ms.is_some()).count();
         if count > 0 {
             stats.avg_latency_ms = total_latency as f64 / count as f64;
